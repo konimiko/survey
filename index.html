@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>命定洗護髮配對｜30秒找到最適合你的秀髮保養</title>
+  <style>
+    /* ==========================================================================
+       設計系統與主題變數 (CSS Custom Properties)
+       支援淺色模式 (預設) 與深色模式 ([data-theme="dark"])
+       ========================================================================== */
+    :root {
+      --bg-page: #f4f6f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-option: #f1f5f9;
+      --bg-option-hover: #e2e8f0;
+      --text-main: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+
+      /* 品牌與強調色 */
+      --accent-primary: #d946ef;
+      --accent-gradient: linear-gradient(135deg, #c026d3 0%, #db2777 100%);
+      --accent-soft: rgba(217, 70, 239, 0.12);
+      --gold: #d97706;
+      --gold-soft: rgba(217, 119, 6, 0.14);
+      --teal: #0d9488;
+      --teal-soft: rgba(13, 148, 136, 0.14);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.12);
+
+      /* 陰影與圓角 */
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 12px 32px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 20px 40px rgba(217, 70, 239, 0.16);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --radius-full: 9999px;
+
+      /* 轉場動畫 */
+      --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-smooth: 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #0b1120;
+      --bg-card: #151e32;
+      --bg-subtle: #1e293b;
+      --bg-option: #1e293b;
+      --bg-option-hover: #2a3a53;
+      --text-main: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-color: #2c3b55;
+      --accent-soft: rgba(232, 121, 249, 0.18);
+      --gold-soft: rgba(251, 191, 36, 0.16);
+      --teal-soft: rgba(45, 212, 191, 0.16);
+      --rose-soft: rgba(251, 113, 133, 0.18);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 20px 42px rgba(217, 70, 239, 0.22);
+    }
+
+    /* ==========================================================================
+       基礎重置與行動端優先排版
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC",
+        "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      transition: background-color var(--transition-smooth), color var(--transition-smooth);
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-bottom: 32px;
+    }
+
+    /* ==========================================================================
+       頂部導覽列 (Logo + 深淺色切換)
+       ========================================================================== */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 4px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent-gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(217, 70, 239, 0.35);
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: var(--radius-full);
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all var(--transition-fast);
+    }
+
+    .theme-toggle:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent-primary);
+    }
+
+    .theme-toggle:active {
+      transform: scale(0.96);
+    }
+
+    .theme-toggle svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* ==========================================================================
+       主要卡片容器與進度條
+       ========================================================================== */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 24px 20px;
+      box-shadow: var(--shadow-md);
+      transition: background-color var(--transition-smooth),
+        border-color var(--transition-smooth), box-shadow var(--transition-smooth);
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (min-width: 640px) {
+      .card {
+        padding: 32px 28px;
+      }
+    }
+
+    .progress-wrapper {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .progress-wrapper.active {
+      display: flex;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background-color: var(--bg-option);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-gradient);
+      border-radius: var(--radius-full);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ==========================================================================
+       視圖切換與卡片動畫
+       ========================================================================== */
+    .screen {
+      display: none;
+      animation: fadeSlideIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .screen.exiting {
+      animation: fadeSlideOut 0.22s ease-in forwards;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes fadeSlideOut {
+      from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+      to {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.985);
+      }
+    }
+
+    /* ==========================================================================
+       歡迎首頁 (Intro Screen)
+       ========================================================================== */
+    .intro-hero {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      background-color: var(--accent-soft);
+      color: var(--accent-primary);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .intro-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1.35;
+      letter-spacing: -0.02em;
+    }
+
+    @media (min-width: 640px) {
+      .intro-title {
+        font-size: 1.8rem;
+      }
+    }
+
+    .intro-desc {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      max-width: 420px;
+    }
+
+    .product-preview-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+      margin: 8px 0;
+    }
+
+    .mini-product-pill {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .mini-product-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 按鈕樣式 */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: var(--radius-md);
+      font-size: 1rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .btn-primary {
+      background: var(--accent-gradient);
+      color: #ffffff;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.05);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-option);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-option-hover);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.98);
+    }
+
+    /* ==========================================================================
+       問答關卡 (Quiz Screen)
+       ========================================================================== */
+    .question-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-primary);
+      background-color: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      margin-bottom: 10px;
+    }
+
+    .question-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      line-height: 1.4;
+      margin-bottom: 6px;
+    }
+
+    .question-subtitle {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background-color: var(--bg-option);
+      border: 2px solid transparent;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      color: var(--text-main);
+      transition: all var(--transition-fast);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .option-btn:hover {
+      background-color: var(--bg-option-hover);
+      transform: translateY(-1px);
+    }
+
+    .option-btn:active {
+      transform: scale(0.985);
+    }
+
+    .option-btn.selected {
+      background-color: var(--accent-soft);
+      border-color: var(--accent-primary);
+      box-shadow: 0 6px 18px rgba(217, 70, 239, 0.18);
+    }
+
+    .option-icon {
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background-color: var(--bg-card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-primary);
+      box-shadow: var(--shadow-sm);
+      transition: transform var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    .option-btn.selected .option-icon {
+      background: var(--accent-gradient);
+      color: #ffffff;
+      transform: scale(1.06);
+    }
+
+    .option-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .option-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .option-desc {
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .option-check {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 9px;
+      transition: all var(--transition-fast);
+    }
+
+    .option-btn.selected .option-check {
+      border-color: var(--accent-primary);
+      background-color: var(--accent-primary);
+      color: #ffffff;
+    }
+
+    .option-check svg {
+      width: 13px;
+      height: 13px;
+      opacity: 0;
+      transform: scale(0.5);
+      transition: all var(--transition-fast);
+    }
+
+    .option-btn.selected .option-check svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .quiz-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .btn-back {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      transition: color var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    .btn-back:hover {
+      color: var(--text-main);
+      background-color: var(--bg-option);
+    }
+
+    .btn-back.hidden {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       結果頁面 (Result Screen)
+       ========================================================================== */
+    .result-header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .match-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      background: var(--accent-gradient);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      box-shadow: 0 4px 14px rgba(217, 70, 239, 0.35);
+    }
+
+    .result-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+
+    /* 主推薦產品卡片 */
+    .winner-card {
+      background-color: var(--bg-subtle);
+      border: 2px solid var(--accent-primary);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .winner-top {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+
+    .product-artwork {
+      flex-shrink: 0;
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .winner-info {
+      flex: 1;
+    }
+
+    .promo-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--rose);
+      background-color: var(--rose-soft);
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+
+    .winner-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+      line-height: 1.35;
+      margin-bottom: 6px;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .price-main {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--rose);
+      letter-spacing: -0.02em;
+    }
+
+    .price-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* 匹配度進度條 */
+    .match-meter {
+      margin: 14px 0;
+      background-color: var(--bg-card);
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+    }
+
+    .match-meter-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .match-percent {
+      color: var(--accent-primary);
+    }
+
+    .match-bar-track {
+      width: 100%;
+      height: 8px;
+      background-color: var(--bg-option);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .match-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-gradient);
+      border-radius: var(--radius-full);
+      transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .feature-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .feature-tag {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+    }
+
+    .winner-reason {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      background-color: var(--bg-card);
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border-left: 3px solid var(--accent-primary);
+    }
+
+    .result-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    @media (min-width: 480px) {
+      .result-actions {
+        grid-template-columns: 1.3fr 1fr;
+      }
+    }
+
+    /* 其他兩款產品比較區 */
+    .others-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .others-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .other-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      transition: transform var(--transition-fast);
+    }
+
+    .other-card:hover {
+      transform: translateY(-1px);
+    }
+
+    .other-artwork {
+      flex-shrink: 0;
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .other-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .other-name {
+      font-size: 0.86rem;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .other-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .other-price {
+      font-weight: 800;
+      color: var(--rose);
+    }
+
+    .other-match {
+      flex-shrink: 0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: var(--radius-full);
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+    }
+
+    /* 模擬「前往選購」互動提示 (Toast) */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background-color: #0f172a;
+      color: #f8fafc;
+      padding: 12px 20px;
+      border-radius: var(--radius-full);
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+      max-width: calc(100% - 32px);
+      text-align: center;
+    }
+
+    [data-theme="dark"] .toast {
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ==========================================================================
+       「我有興趣，請跟我聯繫」按鈕與彈窗表單樣式
+       ========================================================================== */
+    .btn-interest {
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 14px 20px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #e11d48 0%, #db2777 100%);
+      color: #ffffff;
+      border: none;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 10px 24px rgba(225, 29, 72, 0.25);
+      transition: all var(--transition-fast);
+    }
+
+    .btn-interest:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.05);
+    }
+
+    .btn-interest:active {
+      transform: scale(0.98);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.2s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+      animation: fadeSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .modal-close-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-option);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .modal-close-icon:hover {
+      background-color: var(--bg-option-hover);
+      color: var(--text-main);
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .form-label .required {
+      color: var(--rose);
+      margin-left: 2px;
+    }
+
+    .form-input,
+    .form-textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-subtle);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.92rem;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .form-input:focus,
+    .form-textarea:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .form-input[readonly] {
+      background-color: var(--bg-option);
+      color: var(--text-secondary);
+      font-weight: 600;
+      cursor: not-allowed;
+    }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .form-status {
+      margin-top: 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-align: center;
+      min-height: 20px;
+    }
+
+    .form-status.loading { color: var(--text-muted); }
+    .form-status.success { color: #059669; }
+    .form-status.error { color: var(--rose); }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- 頂部導覽列 -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" />
+          </svg>
+        </div>
+        <span>命定洗護髮配對</span>
+      </div>
+
+      <button type="button" class="theme-toggle" id="themeToggle" aria-label="切換深色或淺色主題">
+        <span id="themeIcon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </span>
+        <span id="themeLabel">深色</span>
+      </button>
+    </header>
+
+    <!-- 主要互動卡片 -->
+    <main class="card">
+      <!-- 進度條 -->
+      <div class="progress-wrapper" id="progressWrapper">
+        <div class="progress-meta">
+          <span id="progressStepText">第 1 題 / 共 3 題</span>
+          <span id="progressPercentText">33%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <!-- 畫面 1：歡迎首頁 -->
+      <section class="screen active" id="screenIntro">
+        <div class="intro-hero">
+          <span class="hero-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2L15 8.5L22 9.3L17 14L18.2 21L12 17.7L5.8 21L7 14L2 9.3L9 8.5L12 2Z" />
+            </svg>
+            30 秒精準配對
+          </span>
+          <h1 class="intro-title">不知道該選哪一組？<br />3 題找到你的命定洗護髮</h1>
+          <p class="intro-desc">
+            根據你的髮質困擾、保養習慣與預算偏好，從 3 款人氣熱銷組合中為你算出最適合的選擇！
+          </p>
+
+          <div class="product-preview-row">
+            <div class="mini-product-pill">
+              <div class="mini-product-icon" style="background: var(--accent-soft); color: var(--accent-primary);">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2" />
+                </svg>
+              </div>
+              <span>空氣感 3入組</span>
+            </div>
+            <div class="mini-product-pill">
+              <div class="mini-product-icon" style="background: var(--gold-soft); color: var(--gold);">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+              </div>
+              <span>深層修護 5入組</span>
+            </div>
+            <div class="mini-product-pill">
+              <div class="mini-product-icon" style="background: var(--teal-soft); color: var(--teal);">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+                  <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+                </svg>
+              </div>
+              <span>古寶洗護組</span>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary" id="startBtn">
+            開始配對測驗
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- 畫面 2：問答關卡 -->
+      <section class="screen" id="screenQuiz">
+        <span class="question-tag" id="questionTag">問題 1</span>
+        <h2 class="question-title" id="questionTitle">題目標題載入中...</h2>
+        <p class="question-subtitle" id="questionSubtitle">選擇最符合你現況的一項</p>
+
+        <div class="options-list" id="optionsList"></div>
+
+        <div class="quiz-footer">
+          <button type="button" class="btn-back hidden" id="backBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
+            上一題
+          </button>
+          <span style="font-size: 0.78rem; color: var(--text-muted);">點選後自動進入下一題</span>
+        </div>
+      </section>
+
+      <!-- 畫面 3：結果頁面 -->
+      <section class="screen" id="screenResult">
+        <div class="result-header">
+          <div class="match-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2L15 8.5L22 9.3L17 14L18.2 21L12 17.7L5.8 21L7 14L2 9.3L9 8.5L12 2Z" />
+            </svg>
+            為你找到最佳推薦
+          </div>
+          <h2 class="result-title">你的命定洗護髮組合是</h2>
+        </div>
+
+        <!-- 冠軍推薦卡片 -->
+        <div class="winner-card" id="winnerCard">
+          <!-- 由 JS 動態填入 -->
+        </div>
+
+        <!-- 我有興趣，請跟我聯繫按鈕 -->
+        <button type="button" class="btn-interest" id="openContactBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
+          我有興趣，請跟我聯繫
+        </button>
+
+        <!-- 行動按鈕 -->
+        <div class="result-actions">
+          <button type="button" class="btn btn-primary" id="shopBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="9" cy="21" r="1" />
+              <circle cx="20" cy="21" r="1" />
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+            </svg>
+            前往選購此組合
+          </button>
+          <button type="button" class="btn btn-secondary" id="retryBtn">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10" />
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+            </svg>
+            重新測驗
+          </button>
+        </div>
+
+        <!-- 其他產品比較 -->
+        <div class="others-title">
+          <span>其他兩款熱門組合比較</span>
+        </div>
+        <div class="others-list" id="othersList">
+          <!-- 由 JS 動態填入 -->
+        </div>
+      </section>
+    </main>
+
+    <p class="footer-note">本互動小遊戲為商品挑選輔助工具，實際優惠與售價以結帳頁面為準。</p>
+  </div>
+
+  <!-- 模擬「前往選購」互動提示 -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12" />
+    </svg>
+    <span id="toastText">已為你導向商品頁面</span>
+  </div>
+
+  <!-- 聯絡表單彈窗 (Modal) -->
+  <div class="modal-backdrop" id="contactModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="contactModalTitle">
+      <div class="modal-header">
+        <h3 class="modal-title" id="contactModalTitle">留下聯絡方式</h3>
+        <button type="button" class="modal-close-icon" id="closeModalIcon" aria-label="關閉表單">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="contactForm">
+        <div class="form-group">
+          <label class="form-label" for="leadProduct">感興趣的推薦產品</label>
+          <input type="text" class="form-input" id="leadProduct" name="product" readonly />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="leadName">姓名<span class="required">*</span></label>
+          <input type="text" class="form-input" id="leadName" name="name" placeholder="請輸入您的稱呼" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="leadContact">聯絡方式（手機或 LINE ID）<span class="required">*</span></label>
+          <input type="text" class="form-input" id="leadContact" name="contact" placeholder="例：0912-345-678 或 LINE ID" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="leadNote">備註或需求（選填）</label>
+          <textarea class="form-textarea" id="leadNote" name="note" placeholder="想詢問優惠方案或髮質問題..."></textarea>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="cancelContactBtn">取消</button>
+          <button type="submit" class="btn btn-primary" id="submitContactBtn">送出資料</button>
+        </div>
+
+        <div class="form-status" id="contactStatus" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * 產品資料庫
+     * 包含三款洗護髮產品的完整資訊、內嵌 SVG 圖示與視覺配色
+     */
+    const PRODUCTS = {
+      pantene3: {
+        id: "pantene3",
+        name: "【PANTENE 潘婷】3分鐘奇蹟護髮精華/護髮素 180mlx3入組",
+        shortName: "潘婷 3分鐘奇蹟護髮 3入混搭組",
+        price: 499,
+        promo: "滿1件折200",
+        priceNote: "售價已折",
+        tags: ["0油感護髮", "空氣感修護", "3入混搭", "輕盈不扁塌"],
+        reason:
+          "你的選擇顯示你特別在意「輕盈不黏膩」與「彈性搭配」。這款 0 油感配方專為細軟髮與怕油族群設計，3 入混搭還能依心情替換不同功效，用 $499 輕鬆入手最剛好！",
+        bgColor: "var(--accent-soft)",
+        iconColor: "var(--accent-primary)",
+        svg: `
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2" />
+          </svg>
+        `
+      },
+      pantene5: {
+        id: "pantene5",
+        name: "【PANTENE 潘婷】3分鐘奇蹟護髮精華/護髮素 180mlx5入組",
+        shortName: "潘婷 3分鐘奇蹟護髮 5入囤貨組",
+        price: 799,
+        promo: "滿1件折100",
+        priceNote: "售價已折",
+        tags: ["3分鐘修護3個月損傷", "5入同款囤貨", "深層修護", "高CP值"],
+        reason:
+          "你的秀髮需要更有感的修護力，且偏好高 CP 值的大容量囤貨！5 入同款組合平均單入超划算，每天 3 分鐘集中修護受損毛躁髮尾，染燙髮也能重現柔順光澤。",
+        bgColor: "var(--gold-soft)",
+        iconColor: "var(--gold)",
+        svg: `
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="M9 12l2 2 4-4" />
+          </svg>
+        `
+      },
+      gubao: {
+        id: "gubao",
+        name: "【古寶無患子】髮的能量飲 肌胺酸洗護髮組（洗髮x2+贈品）",
+        shortName: "古寶無患子 肌胺酸洗護髮組",
+        price: 719,
+        promo: "滿599折100",
+        priceNote: "售價已折",
+        tags: ["含肌胺酸成分", "洗護一次到位", "草本植萃感", "限定贈品"],
+        reason:
+          "你非常重視頭皮清潔與整體保養的便利性！古寶無患子以草本植萃搭配肌胺酸配方，洗髮x2 再送限定贈品，一組就能滿足潔淨與修護需求，超值又有儀式感。",
+        bgColor: "var(--teal-soft)",
+        iconColor: "var(--teal)",
+        svg: `
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+          </svg>
+        `
+      }
+    };
+
+    /**
+     * 3 道互動問答關卡
+     * 每個選項對應不同產品的加權分數（總分越高，匹配度越高）
+     */
+    const QUESTIONS = [
+      {
+        tag: "第 1 題・髮質與困擾",
+        title: "你目前的髮質與最在意的困擾是什麼？",
+        subtitle: "選擇最接近你日常照鏡子時的感受",
+        options: [
+          {
+            title: "細軟易扁塌、怕護髮太油膩",
+            desc: "希望修護同時維持空氣感與蓬鬆度",
+            scores: { pantene3: 4, pantene5: 1, gubao: 1 },
+            icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>`
+          },
+          {
+            title: "染燙受損、乾枯毛躁易打結",
+            desc: "需要高濃度深層修護，撫平粗糙髮尾",
+            scores: { pantene3: 1, pantene5: 4, gubao: 1 },
+            icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>`
+          },
+          {
+            title: "頭皮易出油、想兼顧頭皮清潔",
+            desc: "偏愛草本植萃感，洗完頭皮要清爽呼吸",
+            scores: { pantene3: 1, pantene5: 1, gubao: 4 },
+            icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>`
+          }
+        ]
+      },
+      {
+        tag: "第 2 題・護髮習慣",
+        title: "你平時的護髮習慣與購買偏好？",
+        subtitle: "想想你平常補貨洗護產品的方式",
+        options: [
+          {
+            title: "想先試試不同香味或功效混搭",
+            desc: "喜歡新鮮感，一次入手多種款式輪流用",
+            scores: { pantene3: 3, pantene5: 1, gubao: 1 },
+            icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>`
+          },
+          {
+            title: "找到好用的就一次囤貨",
+            desc: "護髮素用量大，同款大組買起來最安心",
+            scores: { pantene3: 1, pantene5: 3, gubao: 1 },
+            icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>`
+          },
+          {
+            title: "喜歡洗護整組一起帶還要有贈品",
+            desc: "懶得拆開挑，整組搭配加贈品最有驚喜感",
+            scores: { pantene3: 0, pantene5: 1, gubao: 3 },
+            icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/></svg>`
+          }
+        ]
+      },
+      {
+        tag: "第 3 題・預算考量",
+        title: "這次的預算與容量考量？",
+        subtitle: "最後一題，選出最符合你期待的價格帶",
+        options: [
+          {
+            title: "$500 左右輕量入手",
+            desc: "預算好掌握，無痛體驗人氣護髮精華",
+            scores: { pantene3: 3, pantene5: 0, gubao: 0 },
+            icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5a2.5 2.5 0 0 1 5 0c0 2.5-5 2.5-5 5a2.5 2.5 0 0 0 5 0"/></svg>`
+          },
+          {
+            title: "$700 ~ $800 高 CP 值大容量",
+            desc: "換算單入價格更划算，長期使用超省",
+            scores: { pantene3: 0, pantene5: 3, gubao: 1 },
+            icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>`
+          },
+          {
+            title: "$700 左右超值禮盒組",
+            desc: "洗髮＋護髮＋限定贈品一次帶走最超值",
+            scores: { pantene3: 0, pantene5: 1, gubao: 3 },
+            icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`
+          }
+        ]
+      }
+    ];
+
+    // 遊戲狀態管理
+    let currentQuestionIndex = 0;
+    let userAnswers = []; // 儲存每題所選的 option index
+    let toastTimer = null;
+    let currentWinner = null;
+
+    // DOM 元素參考
+    const screenIntro = document.getElementById("screenIntro");
+    const screenQuiz = document.getElementById("screenQuiz");
+    const screenResult = document.getElementById("screenResult");
+    const progressWrapper = document.getElementById("progressWrapper");
+    const progressStepText = document.getElementById("progressStepText");
+    const progressPercentText = document.getElementById("progressPercentText");
+    const progressFill = document.getElementById("progressFill");
+    const questionTag = document.getElementById("questionTag");
+    const questionTitle = document.getElementById("questionTitle");
+    const questionSubtitle = document.getElementById("questionSubtitle");
+    const optionsList = document.getElementById("optionsList");
+    const startBtn = document.getElementById("startBtn");
+    const backBtn = document.getElementById("backBtn");
+    const retryBtn = document.getElementById("retryBtn");
+    const shopBtn = document.getElementById("shopBtn");
+    const winnerCard = document.getElementById("winnerCard");
+    const othersList = document.getElementById("othersList");
+    const themeToggle = document.getElementById("themeToggle");
+    const themeIcon = document.getElementById("themeIcon");
+    const themeLabel = document.getElementById("themeLabel");
+    const toast = document.getElementById("toast");
+    const toastText = document.getElementById("toastText");
+
+    // 聯絡表單相關 DOM 與 GAS 部署網址
+    const GAS_WEB_APP_URL =
+      "https://script.google.com/macros/s/AKfycbzbpdwjMUioFjzrRnYmdpHU8VB9vtm1SMgIyf6fErnpQ-xcMzoHQYb_Y8C4fwic8YpR/exec";
+    const openContactBtn = document.getElementById("openContactBtn");
+    const contactModal = document.getElementById("contactModal");
+    const closeModalIcon = document.getElementById("closeModalIcon");
+    const cancelContactBtn = document.getElementById("cancelContactBtn");
+    const contactForm = document.getElementById("contactForm");
+    const leadProduct = document.getElementById("leadProduct");
+    const leadName = document.getElementById("leadName");
+    const leadContact = document.getElementById("leadContact");
+    const leadNote = document.getElementById("leadNote");
+    const submitContactBtn = document.getElementById("submitContactBtn");
+    const contactStatus = document.getElementById("contactStatus");
+
+    /**
+     * 深色 / 淺色主題切換與偏好儲存
+     */
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      if (theme === "dark") {
+        themeLabel.textContent = "淺色";
+        themeIcon.innerHTML = `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5" />
+            <line x1="12" y1="1" x2="12" y2="3" />
+            <line x1="12" y1="21" x2="12" y2="23" />
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+            <line x1="1" y1="12" x2="3" y2="12" />
+            <line x1="21" y1="12" x2="23" y2="12" />
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+          </svg>
+        `;
+      } else {
+        themeLabel.textContent = "深色";
+        themeIcon.innerHTML = `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        `;
+      }
+      try {
+        localStorage.setItem("haircare-matcher-theme", theme);
+      } catch (e) {
+        // 忽略無痕模式或受限環境的儲存錯誤
+      }
+    }
+
+    function initTheme() {
+      let saved = null;
+      try {
+        saved = localStorage.getItem("haircare-matcher-theme");
+      } catch (e) {
+        saved = null;
+      }
+      if (saved === "dark" || saved === "light") {
+        applyTheme(saved);
+      } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        applyTheme("dark");
+      } else {
+        applyTheme("light");
+      }
+    }
+
+    themeToggle.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme") || "light";
+      applyTheme(current === "dark" ? "light" : "dark");
+    });
+
+    /**
+     * 平順切換畫面
+     */
+    function switchScreen(targetScreen) {
+      const screens = [screenIntro, screenQuiz, screenResult];
+      screens.forEach((screen) => screen.classList.remove("active", "exiting"));
+      targetScreen.classList.add("active");
+    }
+
+    /**
+     * 渲染當前題目與選項
+     */
+    function renderQuestion(index) {
+      const q = QUESTIONS[index];
+      const total = QUESTIONS.length;
+      const percent = Math.round(((index + 1) / total) * 100);
+
+      // 更新進度條
+      progressWrapper.classList.add("active");
+      progressStepText.textContent = `第 ${index + 1} 題 / 共 ${total} 題`;
+      progressPercentText.textContent = `${percent}%`;
+      progressFill.style.width = `${percent}%`;
+
+      // 更新文字內容
+      questionTag.textContent = q.tag;
+      questionTitle.textContent = q.title;
+      questionSubtitle.textContent = q.subtitle;
+
+      // 控制上一題按鈕
+      if (index === 0) {
+        backBtn.classList.add("hidden");
+      } else {
+        backBtn.classList.remove("hidden");
+      }
+
+      // 產生選項按鈕
+      optionsList.innerHTML = "";
+      q.options.forEach((opt, optIdx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        if (userAnswers[index] === optIdx) {
+          btn.classList.add("selected");
+        }
+
+        btn.innerHTML = `
+          <div class="option-icon">${opt.icon}</div>
+          <div class="option-content">
+            <div class="option-title">${opt.title}</div>
+            <div class="option-desc">${opt.desc}</div>
+          </div>
+          <div class="option-check" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+          </div>
+        `;
+
+        btn.addEventListener("click", () => handleSelectOption(index, optIdx, btn));
+        optionsList.appendChild(btn);
+      });
+    }
+
+    /**
+     * 處理選項點擊：給予即時視覺回饋後自動進入下一題或結果頁
+     */
+    function handleSelectOption(questionIdx, optionIdx, btnElement) {
+      // 防止連點
+      const allBtns = optionsList.querySelectorAll(".option-btn");
+      allBtns.forEach((b) => {
+        b.classList.remove("selected");
+        b.style.pointerEvents = "none";
+      });
+      btnElement.classList.add("selected");
+      userAnswers[questionIdx] = optionIdx;
+
+      setTimeout(() => {
+        if (questionIdx < QUESTIONS.length - 1) {
+          currentQuestionIndex++;
+          screenQuiz.classList.add("exiting");
+          setTimeout(() => {
+            screenQuiz.classList.remove("exiting");
+            renderQuestion(currentQuestionIndex);
+          }, 190);
+        } else {
+          showResults();
+        }
+      }, 280);
+    }
+
+    /**
+     * 計算總分並呈現推薦結果頁
+     */
+    function showResults() {
+      const totals = { pantene3: 0, pantene5: 0, gubao: 0 };
+      const maxPossible = { pantene3: 10, pantene5: 10, gubao: 10 };
+
+      userAnswers.forEach((optIdx, qIdx) => {
+        const scores = QUESTIONS[qIdx].options[optIdx].scores;
+        totals.pantene3 += scores.pantene3;
+        totals.pantene5 += scores.pantene5;
+        totals.gubao += scores.gubao;
+      });
+
+      // 排序找出最高分產品
+      const ranked = Object.keys(totals)
+        .map((id) => {
+          // 計算友善直覺的匹配度百分比 (區間落在 62% ~ 98%)
+          const rawRatio = totals[id] / maxPossible[id];
+          const matchPercent = Math.min(98, Math.max(58, Math.round(52 + rawRatio * 46)));
+          return {
+            product: PRODUCTS[id],
+            score: totals[id],
+            matchPercent
+          };
+        })
+        .sort((a, b) => b.score - a.score);
+
+      const winner = ranked[0];
+      const others = ranked.slice(1);
+      currentWinner = winner.product;
+
+      // 更新進度條為完成
+      progressFill.style.width = "100%";
+      progressWrapper.classList.remove("active");
+
+      // 渲染冠軍推薦卡片
+      winnerCard.innerHTML = `
+        <div class="winner-top">
+          <div class="product-artwork" style="background: ${winner.product.bgColor}; color: ${winner.product.iconColor};">
+            ${winner.product.svg}
+          </div>
+          <div class="winner-info">
+            <span class="promo-tag">${winner.product.promo}</span>
+            <h3 class="winner-name">${winner.product.name}</h3>
+            <div class="price-row">
+              <span class="price-main">$${winner.product.price}</span>
+              <span class="price-note">(${winner.product.priceNote})</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="match-meter">
+          <div class="match-meter-header">
+            <span>與你的需求匹配度</span>
+            <span class="match-percent">${winner.matchPercent}%</span>
+          </div>
+          <div class="match-bar-track">
+            <div class="match-bar-fill" id="winnerMatchFill"></div>
+          </div>
+        </div>
+
+        <div class="feature-tags">
+          ${winner.product.tags.map((tag) => `<span class="feature-tag">#${tag}</span>`).join("")}
+        </div>
+
+        <p class="winner-reason">${winner.product.reason}</p>
+      `;
+
+      // 渲染其他兩款產品供比較
+      othersList.innerHTML = others
+        .map(
+          (item) => `
+          <div class="other-card">
+            <div class="other-artwork" style="background: ${item.product.bgColor}; color: ${item.product.iconColor};">
+              ${item.product.svg}
+            </div>
+            <div class="other-info">
+              <div class="other-name">${item.product.shortName}</div>
+              <div class="other-meta">
+                <span class="other-price">$${item.product.price}</span>
+                <span>${item.product.promo}</span>
+              </div>
+            </div>
+            <span class="other-match">匹配 ${item.matchPercent}%</span>
+          </div>
+        `
+        )
+        .join("");
+
+      switchScreen(screenResult);
+
+      // 觸發匹配度進度條展開動畫
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          const fill = document.getElementById("winnerMatchFill");
+          if (fill) fill.style.width = `${winner.matchPercent}%`;
+        }, 120);
+      });
+    }
+
+    /**
+     * 顯示模擬「前往選購」互動提示
+     */
+    function showToast(message) {
+      toastText.textContent = message;
+      toast.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2800);
+    }
+
+    // 事件綁定
+    startBtn.addEventListener("click", () => {
+      currentQuestionIndex = 0;
+      userAnswers = [];
+      renderQuestion(0);
+      switchScreen(screenQuiz);
+    });
+
+    backBtn.addEventListener("click", () => {
+      if (currentQuestionIndex > 0) {
+        currentQuestionIndex--;
+        renderQuestion(currentQuestionIndex);
+      }
+    });
+
+    retryBtn.addEventListener("click", () => {
+      currentQuestionIndex = 0;
+      userAnswers = [];
+      progressWrapper.classList.remove("active");
+      switchScreen(screenIntro);
+    });
+
+    shopBtn.addEventListener("click", () => {
+      if (currentWinner) {
+        showToast(`模擬導向：已選擇「${currentWinner.shortName}」($${currentWinner.price})`);
+      }
+    });
+
+    /**
+     * 聯絡表單彈窗控制與 GAS 資料送出
+     */
+    function openContactModal() {
+      leadProduct.value = currentWinner ? currentWinner.name : "推薦洗護髮產品";
+      contactStatus.textContent = "";
+      contactStatus.className = "form-status";
+      submitContactBtn.disabled = false;
+      submitContactBtn.textContent = "送出資料";
+      contactModal.classList.add("open");
+      contactModal.setAttribute("aria-hidden", "false");
+    }
+
+    function closeContactModal() {
+      contactModal.classList.remove("open");
+      contactModal.setAttribute("aria-hidden", "true");
+    }
+
+    openContactBtn.addEventListener("click", openContactModal);
+    closeModalIcon.addEventListener("click", closeContactModal);
+    cancelContactBtn.addEventListener("click", closeContactModal);
+
+    // 點擊遮罩背景亦可關閉彈窗
+    contactModal.addEventListener("click", (e) => {
+      if (e.target === contactModal) {
+        closeContactModal();
+      }
+    });
+
+    contactForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const payload = {
+        name: leadName.value.trim(),
+        contact: leadContact.value.trim(),
+        product: leadProduct.value.trim(),
+        note: leadNote.value.trim()
+      };
+
+      submitContactBtn.disabled = true;
+      submitContactBtn.textContent = "傳送中...";
+      contactStatus.className = "form-status loading";
+      contactStatus.textContent = "資料傳送中，請稍候...";
+
+      try {
+        // 使用 text/plain 避開瀏覽器 CORS OPTIONS 預檢請求
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await res.json();
+        if (result.status === "success") {
+          contactStatus.className = "form-status success";
+          contactStatus.textContent = "已收到您的資料，我們會盡快與您聯繫！";
+          contactForm.reset();
+          leadProduct.value = payload.product;
+          setTimeout(() => {
+            closeContactModal();
+          }, 1500);
+        } else {
+          throw new Error(result.message || "寫入失敗");
+        }
+      } catch (err) {
+        contactStatus.className = "form-status error";
+        contactStatus.textContent = "送出失敗，請稍後再試或檢查網路連線。";
+      } finally {
+        submitContactBtn.disabled = false;
+        submitContactBtn.textContent = "送出資料";
+      }
+    });
+
+    // 初始化主題
+    initTheme();
+  </script>
+</body>
+</html>
