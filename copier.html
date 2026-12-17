@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="zh-TW" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>專業的事務機器 - 輕鬆搞定辦公事務</title>
+    <style>
+        /* =========================================================
+           1. CSS 變數與深淺色主題設定 (Mobile-First 基礎)
+           ========================================================= */
+        :root {
+            --bg-body: #f8fafc;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f1f5f9;
+            --bg-hero: linear-gradient(135deg, #eff6ff 0%, #e0f2fe 55%, #f0fdf4 100%);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --brand-primary: #2563eb;
+            --brand-primary-hover: #1d4ed8;
+            --brand-soft: rgba(37, 99, 235, 0.1);
+            --accent-success: #059669;
+            --accent-success-soft: rgba(5, 150, 105, 0.12);
+            --border-color: #e2e8f0;
+            --header-bg: rgba(255, 255, 255, 0.9);
+            --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+            --shadow-lg: 0 20px 35px -10px rgba(15, 23, 42, 0.14);
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --radius-full: 9999px;
+            --transition: all 0.25s ease;
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #0b1120;
+            --bg-surface: #111827;
+            --bg-subtle: #1e293b;
+            --bg-hero: linear-gradient(135deg, #0f172a 0%, #172554 55%, #06281e 100%);
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --brand-primary: #3b82f6;
+            --brand-primary-hover: #60a5fa;
+            --brand-soft: rgba(59, 130, 246, 0.16);
+            --accent-success: #34d399;
+            --accent-success-soft: rgba(52, 211, 153, 0.15);
+            --border-color: #273549;
+            --header-bg: rgba(15, 23, 42, 0.9);
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+            --shadow-md: 0 12px 24px -6px rgba(0, 0, 0, 0.45);
+            --shadow-lg: 0 22px 40px -12px rgba(0, 0, 0, 0.65);
+        }
+
+        /* =========================================================
+           2. 基礎重設與排版規範
+           ========================================================= */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            line-height: 1.65;
+            overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button, input, select, textarea {
+            font-family: inherit;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+            padding-left: 1.25rem;
+            padding-right: 1.25rem;
+        }
+
+        .section {
+            padding-top: 3.75rem;
+            padding-bottom: 3.75rem;
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 680px;
+            margin: 0 auto 2.5rem;
+        }
+
+        .section-tag {
+            display: inline-block;
+            padding: 0.3rem 0.85rem;
+            border-radius: var(--radius-full);
+            background-color: var(--brand-soft);
+            color: var(--brand-primary);
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+
+        .section-title {
+            font-size: 1.65rem;
+            font-weight: 800;
+            line-height: 1.3;
+            margin-bottom: 0.65rem;
+            letter-spacing: -0.01em;
+        }
+
+        .section-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.98rem;
+        }
+
+        /* =========================================================
+           3. 導覽列與行動版選單
+           ========================================================= */
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background-color: var(--header-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+
+        .nav-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 70px;
+            gap: 0.75rem;
+        }
+
+        .brand-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 1.08rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            white-space: nowrap;
+        }
+
+        .brand-mark {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--brand-primary), #0ea5e9);
+            color: #ffffff;
+            font-weight: 900;
+            font-size: 1rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .desktop-nav {
+            display: none;
+            align-items: center;
+            gap: 1.75rem;
+            list-style: none;
+        }
+
+        .desktop-nav a {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            padding: 0.35rem 0;
+            border-bottom: 2px solid transparent;
+            transition: var(--transition);
+        }
+
+        .desktop-nav a:hover {
+            color: var(--brand-primary);
+            border-bottom-color: var(--brand-primary);
+        }
+
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .icon-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            min-height: 38px;
+            padding: 0.4rem 0.7rem;
+            border-radius: var(--radius-full);
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-surface);
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .icon-btn:hover {
+            border-color: var(--brand-primary);
+            background-color: var(--brand-soft);
+        }
+
+        .icon-btn.is-active {
+            border-color: var(--accent-success);
+            background-color: var(--accent-success-soft);
+            color: var(--accent-success);
+        }
+
+        .btn-label-desktop {
+            display: none;
+        }
+
+        .hamburger-btn {
+            display: inline-flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-surface);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .hamburger-btn span {
+            display: block;
+            width: 18px;
+            height: 2px;
+            background-color: var(--text-primary);
+            border-radius: 2px;
+            transition: var(--transition);
+        }
+
+        .hamburger-btn[aria-expanded="true"] span:nth-child(1) {
+            transform: translateY(7px) rotate(45deg);
+        }
+
+        .hamburger-btn[aria-expanded="true"] span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger-btn[aria-expanded="true"] span:nth-child(3) {
+            transform: translateY(-7px) rotate(-45deg);
+        }
+
+        .mobile-drawer {
+            display: none;
+            background-color: var(--bg-surface);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow-md);
+        }
+
+        .mobile-drawer.is-open {
+            display: block;
+        }
+
+        .mobile-drawer-list {
+            list-style: none;
+            padding: 0.75rem 1.25rem 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .mobile-drawer-list a {
+            display: block;
+            padding: 0.8rem 0.9rem;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            color: var(--text-primary);
+            transition: var(--transition);
+        }
+
+        .mobile-drawer-list a:hover {
+            background-color: var(--brand-soft);
+            color: var(--brand-primary);
+        }
+
+        /* =========================================================
+           4. 英雄區塊與專業形象照
+           ========================================================= */
+        .hero-section {
+            background: var(--bg-hero);
+            padding-top: 2.5rem;
+            padding-bottom: 3.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2.25rem;
+            align-items: center;
+        }
+
+        .hero-content {
+            text-align: center;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.35rem 0.9rem;
+            border-radius: var(--radius-full);
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            color: var(--brand-primary);
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .hero-title {
+            font-size: 2rem;
+            font-weight: 900;
+            line-height: 1.22;
+            margin-bottom: 0.65rem;
+            letter-spacing: -0.02em;
+        }
+
+        .hero-slogan {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--brand-primary);
+            margin-bottom: 1rem;
+        }
+
+        .hero-desc {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            max-width: 580px;
+            margin: 0 auto 1.75rem;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            max-width: 360px;
+            margin: 0 auto;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.9rem 1.5rem;
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: var(--transition);
+        }
+
+        .btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-primary {
+            background-color: var(--brand-primary);
+            color: #ffffff;
+            box-shadow: 0 8px 20px -6px rgba(37, 99, 235, 0.5);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: var(--brand-primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-surface);
+            color: var(--text-primary);
+            border-color: var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--brand-primary);
+            color: var(--brand-primary);
+        }
+
+        /* LINE 社群連結按鈕樣式 */
+        .btn-line {
+            background-color: #06c755;
+            color: #ffffff;
+            border-color: #06c755;
+            box-shadow: 0 8px 18px -6px rgba(6, 199, 85, 0.45);
+        }
+
+        .btn-line:hover {
+            background-color: #05b34c;
+            border-color: #05b34c;
+            transform: translateY(-2px);
+        }
+
+        .line-contact-banner {
+            margin-top: 1.5rem;
+            padding: 1.15rem 1.25rem;
+            border-radius: var(--radius-md);
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+
+        .line-banner-title {
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .line-banner-desc {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+        }
+
+        /* 形象照卡片與防呆替代樣式 */
+        .portrait-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 0.85rem;
+            box-shadow: var(--shadow-lg);
+            max-width: 400px;
+            width: 100%;
+            margin: 0 auto;
+            transition: var(--transition);
+        }
+
+        .portrait-frame {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4 / 5;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            background-color: var(--bg-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .portrait-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            display: block;
+            transition: transform 0.4s ease;
+        }
+
+        .portrait-card:hover .portrait-img {
+            transform: scale(1.02);
+        }
+
+        .portrait-fallback {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 1.5rem;
+            color: var(--text-secondary);
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(145deg, var(--bg-subtle), var(--brand-soft));
+        }
+
+        .portrait-frame.is-broken .portrait-img {
+            display: none;
+        }
+
+        .portrait-frame.is-broken .portrait-fallback {
+            display: flex;
+        }
+
+        .portrait-fallback-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: var(--radius-full);
+            background-color: var(--brand-primary);
+            color: #ffffff;
+            font-size: 1.6rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .portrait-caption {
+            padding: 0.9rem 0.4rem 0.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .portrait-name {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .portrait-role {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .portrait-tag {
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 0.28rem 0.65rem;
+            border-radius: var(--radius-full);
+            background-color: var(--accent-success-soft);
+            color: var(--accent-success);
+            white-space: nowrap;
+        }
+
+        /* =========================================================
+           5. 服務特色區塊
+           ========================================================= */
+        .features-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+        }
+
+        .feature-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.6rem;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--brand-primary);
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background-color: var(--brand-soft);
+            color: var(--brand-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.45rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-title {
+            font-size: 1.18rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-desc {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* =========================================================
+           6. 互動式影印機租賃試算器
+           ========================================================= */
+        .calculator-section {
+            background-color: var(--bg-subtle);
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .calculator-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            max-width: 780px;
+            margin: 0 auto;
+        }
+
+        .calc-inputs {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+
+        .field-label {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .field-hint {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .field-input,
+        .field-select,
+        .field-textarea {
+            width: 100%;
+            padding: 0.78rem 0.95rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .field-input:focus,
+        .field-select:focus,
+        .field-textarea:focus {
+            outline: none;
+            border-color: var(--brand-primary);
+            box-shadow: 0 0 0 3px var(--brand-soft);
+        }
+
+        .calc-result-box {
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.35rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .calc-result-top {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .calc-plan-badge {
+            display: inline-block;
+            align-self: flex-start;
+            padding: 0.25rem 0.7rem;
+            border-radius: var(--radius-full);
+            background-color: var(--accent-success-soft);
+            color: var(--accent-success);
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .calc-price-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .calc-price-label {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .calc-price-value {
+            font-size: 1.75rem;
+            font-weight: 900;
+            color: var(--brand-primary);
+        }
+
+        .calc-breakdown {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            padding-top: 0.65rem;
+            border-top: 1px dashed var(--border-color);
+        }
+
+        /* =========================================================
+           7. 滿版響應式洽詢表單與行內回饋
+           ========================================================= */
+        .contact-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            width: 100%;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.15rem;
+        }
+
+        .form-status {
+            display: none;
+            margin-top: 1rem;
+            padding: 0.9rem 1rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.92rem;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
+        .form-status.is-visible {
+            display: block;
+        }
+
+        .form-status.is-success {
+            background-color: var(--accent-success-soft);
+            color: var(--accent-success);
+            border: 1px solid var(--accent-success);
+        }
+
+        .form-status.is-error {
+            background-color: rgba(220, 38, 38, 0.12);
+            color: #ef4444;
+            border: 1px solid #ef4444;
+        }
+
+        .form-status.is-loading {
+            background-color: var(--brand-soft);
+            color: var(--brand-primary);
+            border: 1px solid var(--brand-primary);
+        }
+
+        /* =========================================================
+           8. 頁尾
+           ========================================================= */
+        .site-footer {
+            background-color: var(--bg-surface);
+            border-top: 1px solid var(--border-color);
+            padding: 2.25rem 0;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .footer-inner {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            text-align: center;
+        }
+
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.25rem;
+        }
+
+        .footer-links a:hover {
+            color: var(--brand-primary);
+        }
+
+        /* =========================================================
+           9. 平板與桌機響應式斷點 (min-width: 768px / 1024px)
+           ========================================================= */
+        @media (min-width: 768px) {
+            .section {
+                padding-top: 4.75rem;
+                padding-bottom: 4.75rem;
+            }
+
+            .section-title {
+                font-size: 2.1rem;
+            }
+
+            .desktop-nav {
+                display: flex;
+            }
+
+            .hamburger-btn,
+            .mobile-drawer {
+                display: none !important;
+            }
+
+            .btn-label-desktop {
+                display: inline;
+            }
+
+            .hero-section {
+                padding-top: 3.75rem;
+                padding-bottom: 4.5rem;
+            }
+
+            .hero-grid {
+                grid-template-columns: 1.15fr 0.85fr;
+                gap: 3rem;
+            }
+
+            .hero-content {
+                text-align: left;
+            }
+
+            .hero-desc {
+                margin-left: 0;
+            }
+
+            .hero-title {
+                font-size: 2.65rem;
+            }
+
+            .hero-actions {
+                flex-direction: row;
+                flex-wrap: wrap;
+                max-width: none;
+                margin: 0;
+            }
+
+            .line-contact-banner {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+            }
+
+            .features-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 1.5rem;
+            }
+
+            .calculator-card,
+            .contact-card {
+                padding: 2.25rem;
+            }
+
+            .calc-inputs,
+            .form-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .form-field-full {
+                grid-column: 1 / -1;
+            }
+
+            .footer-inner {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 原生 HTML5 Audio 背景音樂元素 -->
+    <audio id="bgmAudio" src="https://img.ai365.fans/artworks/91898aec-fb2f-47c3-854f-ce59eef96dbe/noeyfsa4oxh.mp3" loop preload="none"></audio>
+
+    <!-- 頂部導覽列 -->
+    <header class="site-header">
+        <div class="container nav-bar">
+            <a href="#top" class="brand-logo">
+                <span class="brand-mark">機</span>
+                <span>專業的事務機器</span>
+            </a>
+
+            <nav aria-label="主導覽選單">
+                <ul class="desktop-nav">
+                    <li><a href="#features">服務特色</a></li>
+                    <li><a href="#calculator">租賃試算</a></li>
+                    <li><a href="#contact">立即洽詢</a></li>
+                </ul>
+            </nav>
+
+            <div class="nav-controls">
+                <!-- 背景音樂開關按鈕 -->
+                <button type="button" id="bgmToggleBtn" class="icon-btn" aria-pressed="false" aria-label="切換背景音樂">
+                    <span id="bgmIcon" aria-hidden="true">🔇</span>
+                    <span id="bgmText" class="btn-label-desktop">音樂靜音</span>
+                </button>
+
+                <!-- 深色 / 淺色配色切換按鈕 -->
+                <button type="button" id="themeToggleBtn" class="icon-btn" aria-label="切換深色與淺色配色">
+                    <span id="themeIcon" aria-hidden="true">🌙</span>
+                    <span id="themeText" class="btn-label-desktop">深色模式</span>
+                </button>
+
+                <!-- 行動版漢堡選單按鈕 -->
+                <button type="button" id="hamburgerBtn" class="hamburger-btn" aria-expanded="false" aria-controls="mobileDrawer" aria-label="開啟或關閉選單">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 行動版抽屜選單 -->
+        <div id="mobileDrawer" class="mobile-drawer">
+            <ul class="mobile-drawer-list">
+                <li><a href="#features" class="drawer-link">服務特色</a></li>
+                <li><a href="#calculator" class="drawer-link">租賃試算</a></li>
+                <li><a href="#contact" class="drawer-link">立即洽詢</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main id="top">
+        <!-- 英雄區塊 (Hero) 與形象照展示 -->
+        <section class="hero-section">
+            <div class="container hero-grid">
+                <div class="hero-content">
+                    <div class="hero-badge">
+                        <span>企業複合機・影印機租賃與銷售</span>
+                    </div>
+                    <h1 class="hero-title">專業的事務機器</h1>
+                    <p class="hero-slogan">輕鬆搞定辦公事務</p>
+                    <p class="hero-desc">
+                        無論是高效率黑白列印、高畫質全彩複合機租賃或設備買斷，我們為企業量身規劃最合適的輸出方案，讓日常文件處理順暢無阻。
+                    </p>
+                    <div class="hero-actions">
+                        <a href="#calculator" class="btn btn-primary">立即試算月租</a>
+                        <a href="#contact" class="btn btn-secondary">預約專人洽詢</a>
+                        <a href="https://line.me/ti/p/cKbrcvmp6x" target="_blank" rel="noopener noreferrer" class="btn btn-line">
+                            <span aria-hidden="true">💬</span>
+                            <span>LINE 線上諮詢</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 形象照展示卡片 -->
+                <aside class="portrait-card" aria-label="事務機器顧問形象照">
+                    <div id="portraitFrame" class="portrait-frame">
+                        <img
+                            id="portraitImg"
+                            class="portrait-img"
+                            src="https://img.ai365.fans/cdn-cgi/image/width=1400,quality=90,format=auto/artworks/91898aec-fb2f-47c3-854f-ce59eef96dbe/i90owd67t2p.png"
+                            alt="專業事務機器顧問形象照"
+                            loading="eager"
+                        >
+                        <!-- 圖片載入失敗時的防呆替代顯示 -->
+                        <div class="portrait-fallback" role="img" aria-label="專業事務機器顧問替代形象">
+                            <div class="portrait-fallback-icon">專</div>
+                            <p style="font-weight: 700; color: var(--text-primary); margin-bottom: 0.25rem;">專業事務機器顧問團隊</p>
+                            <p style="font-size: 0.85rem;">一對一評估辦公印量與設備配置</p>
+                        </div>
+                    </div>
+                    <div class="portrait-caption">
+                        <div>
+                            <div class="portrait-name">一站式設備規劃顧問</div>
+                            <div class="portrait-role">租賃方案・機型選購・售後維運</div>
+                        </div>
+                        <span class="portrait-tag">專人服務</span>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- 服務特色區塊 -->
+        <section id="features" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-tag">核心服務優勢</span>
+                    <h2 class="section-title">為企業打造省心、省成本的辦公後盾</h2>
+                    <p class="section-subtitle">
+                        從前期設備評估到後續耗材配送與維修支援，我們讓您的團隊專注核心業務，輕鬆搞定辦公事務。
+                    </p>
+                </div>
+
+                <div class="features-grid">
+                    <article class="feature-card">
+                        <div class="feature-icon" aria-hidden="true">💼</div>
+                        <h3 class="feature-title">免購機高負擔</h3>
+                        <p class="feature-desc">
+                            提供彈性租賃與分期/買斷選擇，免去一次投入大筆購機資本的壓力，讓企業資金運用更靈活穩健。
+                        </p>
+                    </article>
+
+                    <article class="feature-card">
+                        <div class="feature-icon" aria-hidden="true">🖨️</div>
+                        <h3 class="feature-title">原廠耗材與碳粉包辦</h3>
+                        <p class="feature-desc">
+                            租賃方案涵蓋原廠碳粉與日常耗材配送支援，確保每一份文件與簡報都能呈現清晰銳利的列印品質。
+                        </p>
+                    </article>
+
+                    <article class="feature-card">
+                        <div class="feature-icon" aria-hidden="true">⚡</div>
+                        <h3 class="feature-title">全台快速維修支援</h3>
+                        <p class="feature-desc">
+                            結合定期保養與即時報修機制，專業工程師快速排除卡紙與機件狀況，降低辦公停擺風險。
+                        </p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- 互動式影印機租賃試算器 -->
+        <section id="calculator" class="section calculator-section">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-tag">線上即時估算</span>
+                    <h2 class="section-title">影印機租賃試算器</h2>
+                    <p class="section-subtitle">
+                        輸入每月預估黑白與彩色印量、機型等級與租期，立即取得參考月租費估算。
+                    </p>
+                </div>
+
+                <div class="calculator-card">
+                    <div class="calc-inputs">
+                        <div class="field-group">
+                            <label for="bwPagesInput" class="field-label">每月預估黑白印量（張）</label>
+                            <input type="number" id="bwPagesInput" class="field-input" value="2000" min="0" max="200000" step="100">
+                            <span class="field-hint">基本月租內含 1,500 張黑白，超出每張約 NT$ 0.4</span>
+                        </div>
+
+                        <div class="field-group">
+                            <label for="colorPagesInput" class="field-label">每月預估彩色印量（張）</label>
+                            <input type="number" id="colorPagesInput" class="field-input" value="300" min="0" max="100000" step="50">
+                            <span class="field-hint">基本月租內含 200 張彩色，超出每張約 NT$ 2.5</span>
+                        </div>
+
+                        <div class="field-group">
+                            <label for="machineTierSelect" class="field-label">事務機等級需求</label>
+                            <select id="machineTierSelect" class="field-select">
+                                <option value="compact">精巧型多功能複合機（A4/A3 基礎辦公）</option>
+                                <option value="standard" selected>商用主力全彩複合機（高速雙面/自動送稿）</option>
+                                <option value="highspeed">高產能旗艦複合機（大量印量/高速掃描）</option>
+                            </select>
+                        </div>
+
+                        <div class="field-group">
+                            <label for="termSelect" class="field-label">合約租期偏好</label>
+                            <select id="termSelect" class="field-select">
+                                <option value="24">24 個月彈性方案</option>
+                                <option value="36" selected>36 個月超值方案（92 折優惠）</option>
+                                <option value="48">48 個月長期方案（88 折優惠）</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="calc-result-box" aria-live="polite">
+                        <div class="calc-result-top">
+                            <span id="recommendedPlanBadge" class="calc-plan-badge">推薦：商用主力全彩複合機方案</span>
+                            <div class="calc-price-row">
+                                <span class="calc-price-label">預估每月租金（未稅參考）</span>
+                                <span id="estimatedMonthlyFee" class="calc-price-value">NT$ 1,794 / 月</span>
+                            </div>
+                        </div>
+                        <p id="calcBreakdownText" class="calc-breakdown">
+                            基礎月租 NT$ 1,600 ＋ 黑白超額（500 張）NT$ 200 ＋ 彩色超額（100 張）NT$ 250，經 36 個月租期優惠折算後之參考金額。實際報價依現場需求與機型為準。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 滿版響應式洽詢表單 -->
+        <section id="contact" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-tag">專人服務窗口</span>
+                    <h2 class="section-title">立即洽詢租賃或採購方案</h2>
+                    <p class="section-subtitle">
+                        填寫您的聯絡資訊與辦公需求，我們將盡快安排專人與您聯繫，協助輕鬆搞定辦公事務。
+                    </p>
+                </div>
+
+                <form id="inquiryForm" class="contact-card" novalidate>
+                    <div class="form-grid">
+                        <div class="field-group">
+                            <label for="contactName" class="field-label">聯絡人姓名 / 公司名稱 *</label>
+                            <input type="text" id="contactName" name="contactName" class="field-input" placeholder="例如：王小明 / 星辰貿易有限公司" required>
+                        </div>
+
+                        <div class="field-group">
+                            <label for="contactPhone" class="field-label">聯絡電話 *</label>
+                            <input type="tel" id="contactPhone" name="contactPhone" class="field-input" placeholder="例如：0912-345-678 或 02-2345-6789" required>
+                        </div>
+
+                        <div class="field-group">
+                            <label for="contactEmail" class="field-label">電子信箱 *</label>
+                            <input type="email" id="contactEmail" name="contactEmail" class="field-input" placeholder="name@company.com" required>
+                        </div>
+
+                        <div class="field-group">
+                            <label for="contactType" class="field-label">洽詢項目</label>
+                            <select id="contactType" name="contactType" class="field-select">
+                                <option value="複合機租賃方案">複合機租賃方案</option>
+                                <option value="事務機買斷銷售">事務機買斷銷售</option>
+                                <option value="耗材與維修支援">耗材與維修支援</option>
+                                <option value="到府印量評估">到府印量評估</option>
+                            </select>
+                        </div>
+
+                        <div class="field-group form-field-full">
+                            <label for="contactMessage" class="field-label">需求說明</label>
+                            <textarea id="contactMessage" name="contactMessage" rows="4" class="field-textarea" placeholder="請簡述辦公室人數、預估每月印量、是否需要 A3 列印或影印掃描等功能..."></textarea>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 1.5rem;">
+                        <button type="submit" id="submitBtn" class="btn btn-primary" style="width: 100%;">送出洽詢申請</button>
+                    </div>
+
+                    <div class="line-contact-banner">
+                        <div>
+                            <div class="line-banner-title">想更快獲得機型建議與報價？歡迎透過 LINE 聯繫我們</div>
+                            <div class="line-banner-desc">直接加入官方/顧問 LINE 帳號，方便傳送現場環境或印量需求。</div>
+                        </div>
+                        <a href="https://line.me/ti/p/cKbrcvmp6x" target="_blank" rel="noopener noreferrer" class="btn btn-line" style="white-space: nowrap;">
+                            <span aria-hidden="true">💬</span>
+                            <span>加入 LINE 好友</span>
+                        </a>
+                    </div>
+
+                    <div id="formStatus" class="form-status" role="status" aria-live="polite"></div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>專業的事務機器</strong> — 輕鬆搞定辦公事務
+            </div>
+            <div class="footer-links">
+                <a href="#features">服務特色</a>
+                <a href="#calculator">租賃試算</a>
+                <a href="#contact">立即洽詢</a>
+                <a href="https://line.me/ti/p/cKbrcvmp6x" target="_blank" rel="noopener noreferrer">LINE 聯絡</a>
+            </div>
+            <div>
+                &copy; <span id="currentYear"></span> 專業的事務機器. 版權所有.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // =========================================================
+            // 0. Google Apps Script Web App 網址設定
+            // =========================================================
+            const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbztKErlX0guK5hkVQMThRmrLMbXr_EPzuQ3ulMO5SL8GiORESKUWEdPfAstwWc0D4-Hog/exec';
+
+            const THEME_STORAGE_KEY = 'office_machine_theme_preference';
+
+            // =========================================================
+            // 1. 深色 / 淺色配色切換（支援系統偏好與 localStorage 記憶）
+            // =========================================================
+            const htmlEl = document.documentElement;
+            const themeToggleBtn = document.getElementById('themeToggleBtn');
+            const themeIcon = document.getElementById('themeIcon');
+            const themeText = document.getElementById('themeText');
+
+            function getInitialTheme() {
+                try {
+                    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+                    if (savedTheme === 'dark' || savedTheme === 'light') {
+                        return savedTheme;
+                    }
+                } catch (err) {
+                    // 若無法存取 localStorage，退回系統偏好
+                }
+                if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    return 'dark';
+                }
+                return 'light';
+            }
+
+            function applyTheme(theme, persist) {
+                const isDark = theme === 'dark';
+                htmlEl.setAttribute('data-theme', isDark ? 'dark' : 'light');
+
+                if (themeIcon) themeIcon.textContent = isDark ? '☀️' : '🌙';
+                if (themeText) themeText.textContent = isDark ? '淺色模式' : '深色模式';
+                if (themeToggleBtn) {
+                    themeToggleBtn.setAttribute('aria-pressed', String(isDark));
+                    themeToggleBtn.setAttribute('aria-label', isDark ? '切換為淺色模式' : '切換為深色模式');
+                }
+
+                if (persist) {
+                    try {
+                        localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+                    } catch (err) {
+                        // 忽略儲存限制錯誤
+                    }
+                }
+            }
+
+            applyTheme(getInitialTheme(), false);
+
+            if (themeToggleBtn) {
+                themeToggleBtn.addEventListener('click', function () {
+                    const currentTheme = htmlEl.getAttribute('data-theme');
+                    const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                    applyTheme(nextTheme, true);
+                });
+            }
+
+            // =========================================================
+            // 2. 背景音樂開關（原生 HTML5 Audio API）
+            // =========================================================
+            const bgmAudio = document.getElementById('bgmAudio');
+            const bgmToggleBtn = document.getElementById('bgmToggleBtn');
+            const bgmIcon = document.getElementById('bgmIcon');
+            const bgmText = document.getElementById('bgmText');
+            let isBgmPlaying = false;
+
+            function syncBgmButtonState(playing) {
+                isBgmPlaying = playing;
+                if (bgmToggleBtn) {
+                    bgmToggleBtn.classList.toggle('is-active', playing);
+                    bgmToggleBtn.setAttribute('aria-pressed', String(playing));
+                    bgmToggleBtn.setAttribute('aria-label', playing ? '關閉背景音樂' : '開啟背景音樂');
+                }
+                if (bgmIcon) {
+                    bgmIcon.textContent = playing ? '🔊' : '🔇';
+                }
+                if (bgmText) {
+                    bgmText.textContent = playing ? '音樂開啟' : '音樂靜音';
+                }
+            }
+
+            if (bgmToggleBtn && bgmAudio) {
+                bgmAudio.volume = 0.35;
+
+                bgmToggleBtn.addEventListener('click', function () {
+                    if (!isBgmPlaying) {
+                        const playPromise = bgmAudio.play();
+                        if (playPromise && typeof playPromise.then === 'function') {
+                            playPromise
+                                .then(function () {
+                                    syncBgmButtonState(true);
+                                })
+                                .catch(function () {
+                                    syncBgmButtonState(false);
+                                    showFormStatus('背景音樂目前無法播放，請稍後再試或檢查瀏覽器音訊設定。', 'error');
+                                });
+                        } else {
+                            syncBgmButtonState(true);
+                        }
+                    } else {
+                        bgmAudio.pause();
+                        syncBgmButtonState(false);
+                    }
+                });
+
+                bgmAudio.addEventListener('pause', function () {
+                    syncBgmButtonState(false);
+                });
+
+                bgmAudio.addEventListener('play', function () {
+                    syncBgmButtonState(true);
+                });
+
+                bgmAudio.addEventListener('error', function () {
+                    syncBgmButtonState(false);
+                });
+            }
+
+            // =========================================================
+            // 3. 行動版漢堡選單開關
+            // =========================================================
+            const hamburgerBtn = document.getElementById('hamburgerBtn');
+            const mobileDrawer = document.getElementById('mobileDrawer');
+            const drawerLinks = document.querySelectorAll('.drawer-link');
+
+            function setDrawerState(open) {
+                if (!hamburgerBtn || !mobileDrawer) return;
+                hamburgerBtn.setAttribute('aria-expanded', String(open));
+                mobileDrawer.classList.toggle('is-open', open);
+            }
+
+            if (hamburgerBtn) {
+                hamburgerBtn.addEventListener('click', function () {
+                    const isExpanded = hamburgerBtn.getAttribute('aria-expanded') === 'true';
+                    setDrawerState(!isExpanded);
+                });
+            }
+
+            drawerLinks.forEach(function (link) {
+                link.addEventListener('click', function () {
+                    setDrawerState(false);
+                });
+            });
+
+            // =========================================================
+            // 4. 形象照載入失敗防呆處理
+            // =========================================================
+            const portraitImg = document.getElementById('portraitImg');
+            const portraitFrame = document.getElementById('portraitFrame');
+
+            if (portraitImg && portraitFrame) {
+                portraitImg.addEventListener('error', function () {
+                    portraitFrame.classList.add('is-broken');
+                });
+                if (portraitImg.complete && portraitImg.naturalWidth === 0) {
+                    portraitFrame.classList.add('is-broken');
+                }
+            }
+
+            // =========================================================
+            // 5. 影印機租賃試算器邏輯
+            // =========================================================
+            const bwPagesInput = document.getElementById('bwPagesInput');
+            const colorPagesInput = document.getElementById('colorPagesInput');
+            const machineTierSelect = document.getElementById('machineTierSelect');
+            const termSelect = document.getElementById('termSelect');
+            const recommendedPlanBadge = document.getElementById('recommendedPlanBadge');
+            const estimatedMonthlyFee = document.getElementById('estimatedMonthlyFee');
+            const calcBreakdownText = document.getElementById('calcBreakdownText');
+
+            const TIER_CONFIG = {
+                compact: {
+                    name: '精巧型多功能複合機方案',
+                    baseFee: 1200,
+                    includedBw: 1200,
+                    includedColor: 100
+                },
+                standard: {
+                    name: '商用主力全彩複合機方案',
+                    baseFee: 1600,
+                    includedBw: 1500,
+                    includedColor: 200
+                },
+                highspeed: {
+                    name: '高產能旗艦複合機方案',
+                    baseFee: 2400,
+                    includedBw: 2500,
+                    includedColor: 400
+                }
+            };
+
+            const TERM_DISCOUNT = {
+                24: { rate: 1.0, label: '24 個月標準費率' },
+                36: { rate: 0.92, label: '36 個月 92 折優惠' },
+                48: { rate: 0.88, label: '48 個月 88 折優惠' }
+            };
+
+            function updateCalculator() {
+                if (!bwPagesInput || !colorPagesInput || !machineTierSelect || !termSelect) return;
+
+                const bwPages = Math.max(0, parseInt(bwPagesInput.value, 10) || 0);
+                const colorPages = Math.max(0, parseInt(colorPagesInput.value, 10) || 0);
+                const tierKey = machineTierSelect.value in TIER_CONFIG ? machineTierSelect.value : 'standard';
+                const termKey = termSelect.value in TERM_DISCOUNT ? termSelect.value : '36';
+
+                const tier = TIER_CONFIG[tierKey];
+                const term = TERM_DISCOUNT[termKey];
+
+                const extraBwPages = Math.max(0, bwPages - tier.includedBw);
+                const extraColorPages = Math.max(0, colorPages - tier.includedColor);
+
+                const extraBwFee = Math.round(extraBwPages * 0.4);
+                const extraColorFee = Math.round(extraColorPages * 2.5);
+
+                const rawMonthly = tier.baseFee + extraBwFee + extraColorFee;
+                const discountedMonthly = Math.round(rawMonthly * term.rate);
+
+                if (recommendedPlanBadge) {
+                    recommendedPlanBadge.textContent = '推薦：' + tier.name;
+                }
+                if (estimatedMonthlyFee) {
+                    estimatedMonthlyFee.textContent = 'NT$ ' + discountedMonthly.toLocaleString('zh-TW') + ' / 月';
+                }
+                if (calcBreakdownText) {
+                    calcBreakdownText.textContent =
+                        '基礎月租 NT$ ' + tier.baseFee.toLocaleString('zh-TW') +
+                        '（含黑白 ' + tier.includedBw.toLocaleString('zh-TW') + ' 張、彩色 ' + tier.includedColor.toLocaleString('zh-TW') + ' 張）' +
+                        '＋ 黑白超額（' + extraBwPages.toLocaleString('zh-TW') + ' 張）NT$ ' + extraBwFee.toLocaleString('zh-TW') +
+                        ' ＋ 彩色超額（' + extraColorPages.toLocaleString('zh-TW') + ' 張）NT$ ' + extraColorFee.toLocaleString('zh-TW') +
+                        '，套用' + term.label + '後之參考月租。';
+                }
+            }
+
+            [bwPagesInput, colorPagesInput, machineTierSelect, termSelect].forEach(function (el) {
+                if (el) {
+                    el.addEventListener('input', updateCalculator);
+                    el.addEventListener('change', updateCalculator);
+                }
+            });
+
+            updateCalculator();
+
+            // =========================================================
+            // 6. 洽詢表單驗證與寫入 Google 試算表 (避開 CORS 預檢機制)
+            // =========================================================
+            const inquiryForm = document.getElementById('inquiryForm');
+            const submitBtn = document.getElementById('submitBtn');
+            const formStatus = document.getElementById('formStatus');
+
+            function showFormStatus(message, type) {
+                if (!formStatus) return;
+                formStatus.textContent = message;
+                formStatus.className = 'form-status is-visible';
+                if (type === 'success') {
+                    formStatus.classList.add('is-success');
+                } else if (type === 'loading') {
+                    formStatus.classList.add('is-loading');
+                } else {
+                    formStatus.classList.add('is-error');
+                }
+            }
+
+            if (inquiryForm) {
+                inquiryForm.addEventListener('submit', async function (event) {
+                    event.preventDefault();
+
+                    const nameVal = (document.getElementById('contactName')?.value || '').trim();
+                    const phoneVal = (document.getElementById('contactPhone')?.value || '').trim();
+                    const emailVal = (document.getElementById('contactEmail')?.value || '').trim();
+                    const typeVal = document.getElementById('contactType')?.value || '複合機租賃方案';
+                    const messageVal = (document.getElementById('contactMessage')?.value || '').trim();
+
+                    if (!nameVal) {
+                        showFormStatus('請填寫聯絡人姓名或公司名稱，以便為您安排專人服務。', 'error');
+                        return;
+                    }
+
+                    const phoneDigits = phoneVal.replace(/[^\d]/g, '');
+                    if (phoneDigits.length < 8) {
+                        showFormStatus('請輸入有效的聯絡電話（至少 8 碼數字）。', 'error');
+                        return;
+                    }
+
+                    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    if (!emailPattern.test(emailVal)) {
+                        showFormStatus('請輸入正確的電子信箱格式。', 'error');
+                        return;
+                    }
+
+                    if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes('請替換為您的部署ID')) {
+                        showFormStatus('尚未設定 Google Apps Script 網址，請先在程式碼中填入部署後的 Web App URL。', 'error');
+                        return;
+                    }
+
+                    // 準備與 GAS 欄位對應的資料物件
+                    const payload = {
+                        contactName: nameVal,
+                        contactPhone: phoneVal,
+                        contactEmail: emailVal,
+                        contactType: typeVal,
+                        contactMessage: messageVal
+                    };
+
+                    if (submitBtn) {
+                        submitBtn.disabled = true;
+                        submitBtn.textContent = '資料傳送中...';
+                    }
+                    showFormStatus('正在將您的洽詢資料傳送至系統，請稍候...', 'loading');
+
+                    try {
+                        // 使用 text/plain;charset=utf-8 送出 JSON 字串，避開瀏覽器發送 OPTIONS CORS 預檢請求
+                        const response = await fetch(GAS_WEB_APP_URL, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'text/plain;charset=utf-8'
+                            },
+                            body: JSON.stringify(payload)
+                        });
+
+                        const result = await response.json();
+
+                        if (result && result.status === 'success') {
+                            showFormStatus(
+                                '已收到「' + nameVal + '」的【' + typeVal + '】洽詢申請並成功建檔！我們將於上班時間盡快與您聯繫。',
+                                'success'
+                            );
+                            inquiryForm.reset();
+                        } else {
+                            throw new Error(result && result.message ? result.message : '伺服器回傳異常');
+                        }
+                    } catch (error) {
+                        console.error('表單送出失敗:', error);
+                        showFormStatus(
+                            '資料送出時發生網路或連線異常，請稍後再試，或直接點擊上方「加入 LINE 好友」聯繫專人。',
+                            'error'
+                        );
+                    } finally {
+                        if (submitBtn) {
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = '送出洽詢申請';
+                        }
+                    }
+                });
+            }
+
+            // =========================================================
+            // 7. 頁尾年份自動更新
+            // =========================================================
+            const currentYearEl = document.getElementById('currentYear');
+            if (currentYearEl) {
+                currentYearEl.textContent = String(new Date().getFullYear());
+            }
+        })();
+    </script>
+</body>
+</html>
