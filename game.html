@@ -1,0 +1,1866 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>霓虹星際閃避 | NEON STARLIGHT DODGE</title>
+    <!-- 引入 Google Fonts 增加科技感與中文黑體質感 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ==========================================================================
+           全域變數與基礎設定 (Design Tokens & Reset)
+           ========================================================================== */
+        :root {
+            --bg-dark: #070812;
+            --bg-panel: rgba(15, 18, 38, 0.85);
+            --neon-cyan: #00f3ff;
+            --neon-pink: #ff007f;
+            --neon-purple: #b537f2;
+            --neon-gold: #ffd700;
+            --text-main: #f0f4f8;
+            --text-muted: #94a3b8;
+            --font-tech: 'Orbitron', 'Noto Sans TC', sans-serif;
+            --font-body: 'Noto Sans TC', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(28, 33, 68, 0.6) 0%, rgba(7, 8, 18, 1) 100%);
+        }
+
+        /* ==========================================================================
+           遊戲主容器與畫布 (Game Container & Canvas)
+           ========================================================================== */
+        #game-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            max-width: 1200px;
+            max-height: 900px;
+            overflow: hidden;
+            box-shadow: 0 0 50px rgba(0, 243, 255, 0.15);
+            border: 1px solid rgba(0, 243, 255, 0.2);
+        }
+
+        @media (min-width: 1201px) {
+            #game-wrapper {
+                border-radius: 16px;
+                height: 92vh;
+            }
+        }
+
+        canvas#gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+        }
+
+        /* ==========================================================================
+           頂部 HUD 介面 (Heads-Up Display)
+           ========================================================================== */
+        .hud-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .hud-stats {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .stat-box {
+            background: rgba(10, 14, 30, 0.7);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            padding: 8px 16px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-family: var(--font-tech);
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.6);
+        }
+
+        .stat-value.combo {
+            color: var(--neon-gold);
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.6);
+        }
+
+        .hud-controls {
+            display: flex;
+            gap: 10px;
+            pointer-events: auto;
+        }
+
+        .icon-btn {
+            background: rgba(15, 18, 38, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--text-main);
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(6px);
+        }
+
+        .icon-btn:hover {
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+            box-shadow: 0 0 12px rgba(0, 243, 255, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* ==========================================================================
+           覆蓋層與彈窗系統 (Overlays & Modals)
+           ========================================================================== */
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(7, 8, 18, 0.78);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+            padding: 20px;
+            opacity: 1;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+
+        .overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .panel-card {
+            background: var(--bg-panel);
+            border: 1px solid rgba(0, 243, 255, 0.35);
+            border-radius: 20px;
+            padding: 32px;
+            max-width: 520px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 
+                0 20px 50px rgba(0, 0, 0, 0.7),
+                inset 0 0 20px rgba(0, 243, 255, 0.1);
+            animation: floatIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        @keyframes floatIn {
+            from { transform: scale(0.9) translateY(20px); opacity: 0; }
+            to { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        .game-title {
+            font-family: var(--font-tech);
+            font-size: clamp(2rem, 5vw, 2.8rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple), var(--neon-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+            letter-spacing: 2px;
+            filter: drop-shadow(0 0 15px rgba(0, 243, 255, 0.4));
+        }
+
+        .game-subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 24px;
+            letter-spacing: 1px;
+        }
+
+        /* 按鈕樣式 */
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            font-family: var(--font-body);
+            font-weight: 700;
+            font-size: 1rem;
+            padding: 14px 28px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00c6ff, #0072ff);
+            color: #fff;
+            box-shadow: 0 0 20px rgba(0, 198, 255, 0.5);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.8);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-main);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+        }
+
+        .btn-accent {
+            background: linear-gradient(135deg, var(--neon-pink), var(--neon-purple));
+            color: #fff;
+            box-shadow: 0 0 20px rgba(255, 0, 127, 0.4);
+        }
+
+        .btn-accent:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 28px rgba(255, 0, 127, 0.7);
+        }
+
+        /* ==========================================================================
+           遊戲說明區塊 (Instructions Styling)
+           ========================================================================== */
+        .rules-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            text-align: left;
+            margin: 18px 0;
+        }
+
+        @media (max-width: 480px) {
+            .rules-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .rule-item {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 12px;
+            border-radius: 12px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .rule-badge {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+            font-size: 0.9rem;
+        }
+
+        .rule-text h4 {
+            font-size: 0.9rem;
+            color: #fff;
+            margin-bottom: 3px;
+        }
+
+        .rule-text p {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* ==========================================================================
+           成就圖卡預覽與結算區 (Game Over & Achievement Card)
+           ========================================================================== */
+        .card-preview-container {
+            margin: 16px auto;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 2px solid rgba(0, 243, 255, 0.4);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            max-width: 100%;
+            background: #0a0c1c;
+        }
+
+        #achievementCanvas {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* 歷史紀錄列表 */
+        .records-list {
+            margin: 16px 0;
+            max-height: 240px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .record-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+        }
+
+        .record-rank {
+            font-family: var(--font-tech);
+            font-weight: 700;
+            color: var(--neon-gold);
+            width: 30px;
+            text-align: left;
+        }
+
+        .record-score {
+            font-family: var(--font-tech);
+            font-weight: 700;
+            color: var(--neon-cyan);
+        }
+
+        .record-date {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* 玩家暱稱輸入框與排行榜分頁樣式 */
+        .player-input-box {
+            margin: 16px 0 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .neon-input {
+            background: rgba(10, 14, 30, 0.85);
+            border: 1px solid rgba(0, 243, 255, 0.45);
+            color: #fff;
+            font-family: var(--font-body);
+            font-size: 1rem;
+            padding: 10px 18px;
+            border-radius: 10px;
+            text-align: center;
+            width: 80%;
+            max-width: 280px;
+            outline: none;
+            transition: all 0.25s ease;
+        }
+
+        .neon-input:focus {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.4);
+        }
+
+        .tab-bar {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+
+        .tab-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: var(--text-muted);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: rgba(0, 243, 255, 0.2);
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+        }
+
+        .sync-status {
+            font-size: 0.8rem;
+            margin-top: 6px;
+            color: var(--neon-cyan);
+            min-height: 20px;
+        }
+
+        /* 自訂通知氣泡 (Toast Notification - 取代 alert) */
+        #toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(0, 243, 255, 0.95);
+            color: #050714;
+            font-weight: 700;
+            padding: 12px 24px;
+            border-radius: 30px;
+            box-shadow: 0 10px 25px rgba(0, 243, 255, 0.4);
+            z-index: 100;
+            transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+        }
+
+        #toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-wrapper">
+    <!-- 遊戲主畫布 -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- 頂部狀態列 HUD -->
+    <div class="hud-bar">
+        <div class="hud-stats">
+            <div class="stat-box">
+                <div class="stat-label">SCORE 分數</div>
+                <div class="stat-value" id="hudScore">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">COMBO 連擊</div>
+                <div class="stat-value combo" id="hudCombo">x1</div>
+            </div>
+            <div class="stat-box" style="display: none;" id="shieldHud">
+                <div class="stat-label">SHIELD 護盾</div>
+                <div class="stat-value" style="color: #00ff88;">ACTIVE</div>
+            </div>
+        </div>
+
+        <div class="hud-controls">
+            <button class="icon-btn" id="btnSound" title="切換音效">
+                <!-- 喇叭圖示 SVG -->
+                <svg id="iconSoundOn" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                </svg>
+                <svg id="iconSoundOff" style="display:none;" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <line x1="23" y1="9" x2="17" y2="15"></line>
+                    <line x1="17" y1="9" x2="23" y2="15"></line>
+                </svg>
+            </button>
+            <button class="icon-btn" id="btnShowHelp" title="遊戲說明">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+            </button>
+            <button class="icon-btn" id="btnShowRecords" title="歷史紀錄">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                    <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                    <path d="M4 22h16"></path>
+                    <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+                    <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+                    <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- 1. 開始畫面與遊戲說明覆蓋層 -->
+    <div class="overlay" id="startOverlay">
+        <div class="panel-card">
+            <h1 class="game-title">NEON DODGE</h1>
+            <p class="game-subtitle">霓虹星際閃避 • 極限光速挑戰</p>
+
+            <!-- 內建清晰遊戲說明 -->
+            <div class="rules-grid">
+                <div class="rule-item">
+                    <div class="rule-badge" style="background: rgba(0,243,255,0.2); color: #00f3ff;">🕹️</div>
+                    <div class="rule-text">
+                        <h4>自由操控</h4>
+                        <p>滑動滑鼠、觸控螢幕或使用方向鍵/WASD 移動光核。</p>
+                    </div>
+                </div>
+                <div class="rule-item">
+                    <div class="rule-badge" style="background: rgba(255,215,0,0.2); color: #ffd700;">⭐</div>
+                    <div class="rule-text">
+                        <h4>收集星塵</h4>
+                        <p>吸收金色能量星提升連擊倍率 (Combo)，分數翻倍暴增！</p>
+                    </div>
+                </div>
+                <div class="rule-item">
+                    <div class="rule-badge" style="background: rgba(255,0,127,0.2); color: #ff007f;">⚡</div>
+                    <div class="rule-text">
+                        <h4>閃避紅刃</h4>
+                        <p>避開高速襲來的霓虹隕石，擦身而過可觸發極限獎勵。</p>
+                    </div>
+                </div>
+                <div class="rule-item">
+                    <div class="rule-badge" style="background: rgba(0,255,136,0.2); color: #00ff88;">🛡️</div>
+                    <div class="rule-text">
+                        <h4>量子護盾</h4>
+                        <p>拾取綠色菱形晶體可獲得無敵護盾，撞擊敵人引發超新星爆炸！</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 玩家飛行員代號輸入 -->
+            <div class="player-input-box">
+                <label for="playerNameInput" style="font-size: 0.8rem; color: var(--neon-cyan); letter-spacing: 1px;">PILOT CALLSIGN 飛行員代號</label>
+                <input type="text" id="playerNameInput" class="neon-input" placeholder="輸入暱稱以登錄全球榜單" maxlength="12">
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-primary" id="btnStartGame">
+                    <span>啟動引擎開始遊戲</span>
+                </button>
+                <button class="btn btn-secondary" id="btnViewRecordsFromStart">
+                    <span>查看歷史榮耀紀錄</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. 遊戲說明獨立彈窗 (遊戲中可隨時查看) -->
+    <div class="overlay hidden" id="helpOverlay">
+        <div class="panel-card">
+            <h2 class="game-title" style="font-size: 1.8rem;">遊戲操作與規則說明</h2>
+            <p class="game-subtitle">掌握核心機制，衝擊宇宙最高排位</p>
+            <div class="rules-grid">
+                <div class="rule-item">
+                    <div class="rule-badge" style="background: rgba(0,243,255,0.2); color: #00f3ff;">1</div>
+                    <div class="rule-text">
+                        <h4>移動方式</h4>
+                        <p>電腦版支援滑鼠跟隨或鍵盤方向鍵；手機/平板直接手指拖曳即可。</p>
+                    </div>
+                </div>
+                <div class="rule-item">
+                    <div class="rule-badge" style="background: rgba(255,215,0,0.2); color: #ffd700;">2</div>
+                    <div class="rule-text">
+                        <h4>連擊系統</h4>
+                        <p>連續吃到金色星塵不中斷，最高可疊加至 x10 倍率。</p>
+                    </div>
+                </div>
+                <div class="rule-item">
+                    <div class="rule-badge" style="background: rgba(181,55,242,0.2); color: #b537f2;">3</div>
+                    <div class="rule-text">
+                        <h4>難度演進</h4>
+                        <p>隨著分數提高，敵人速度與數量會逐步提升，進入狂熱模式！</p>
+                    </div>
+                </div>
+                <div class="rule-item">
+                    <div class="rule-badge" style="background: rgba(0,255,136,0.2); color: #00ff88;">4</div>
+                    <div class="rule-text">
+                        <h4>成就分享</h4>
+                        <p>每局結束後系統將自動生成專屬霓虹戰績圖卡，可一鍵下載或分享。</p>
+                    </div>
+                </div>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-primary" id="btnCloseHelp">我知道了，返回遊戲</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. 歷史紀錄彈窗 (支援雲端全球榜與本機榜切換) -->
+    <div class="overlay hidden" id="recordsOverlay">
+        <div class="panel-card">
+            <h2 class="game-title" style="font-size: 1.8rem;">星際榮耀排行榜</h2>
+            <p class="game-subtitle">即時同步 Google 試算表雲端戰績</p>
+
+            <div class="tab-bar">
+                <button class="tab-btn active" id="tabCloudRecords">🌍 全球雲端榜 (Top 20)</button>
+                <button class="tab-btn" id="tabLocalRecords">📱 本機歷史紀錄</button>
+            </div>
+            
+            <div class="records-list" id="recordsListContainer">
+                <!-- 由 JS 動態填入紀錄 -->
+            </div>
+
+            <div class="btn-row" style="margin-top: 16px;">
+                <button class="btn btn-primary" id="btnCloseRecords">關閉視窗</button>
+                <button class="btn btn-secondary" id="btnRefreshCloud" style="font-size: 0.85rem; padding: 10px 16px;">重新整理</button>
+                <button class="btn btn-secondary" id="btnClearRecords" style="font-size: 0.85rem; padding: 10px 16px; display: none;">清除本機紀錄</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. 遊戲結束與一鍵分享成就圖卡彈窗 -->
+    <div class="overlay hidden" id="gameOverOverlay">
+        <div class="panel-card">
+            <h2 class="game-title" style="font-size: 2rem;">任務結算</h2>
+            <p class="game-subtitle" id="newRecordBadge" style="color: var(--neon-gold); font-weight: bold; display: none;">🎉 恭喜打破個人歷史最高紀錄！</p>
+            <div class="sync-status" id="cloudSyncStatus">正在將戰績同步至 Google 試算表...</div>
+
+            <!-- 動態繪製的專屬成就圖卡畫布 -->
+            <div class="card-preview-container">
+                <canvas id="achievementCanvas" width="600" height="340"></canvas>
+            </div>
+
+            <div class="btn-row">
+                <button class="btn btn-accent" id="btnShareCard">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <circle cx="18" cy="5" r="3"></circle>
+                        <circle cx="6" cy="12" r="3"></circle>
+                        <circle cx="18" cy="19" r="3"></circle>
+                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                    </svg>
+                    <span>一鍵分享成就圖卡</span>
+                </button>
+                <button class="btn btn-secondary" id="btnDownloadCard">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <span>儲存圖卡</span>
+                </button>
+            </div>
+
+            <div class="btn-group" style="margin-top: 12px;">
+                <button class="btn btn-primary" id="btnRestartGame">再次挑戰</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 自訂提示氣泡 -->
+<div id="toast">已複製戰績並準備分享！</div>
+
+<script>
+/**
+ * ============================================================================
+ * 霓虹星際閃避 (NEON STARLIGHT DODGE) - 核心引擎與互動模組
+ * 包含：Web Audio API 合成音效、Canvas 粒子物理特效、紀錄管理、動態成就圖卡生成
+ * ============================================================================
+ */
+
+// ----------------------------------------------------------------------------
+// 1. 原生 Web Audio API 互動音效系統 (無需外部音檔，純程式合成)
+// ----------------------------------------------------------------------------
+class SoundEngine {
+    constructor() {
+        this.ctx = null;
+        this.enabled = true;
+    }
+
+    init() {
+        if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+        }
+    }
+
+    toggle() {
+        this.enabled = !this.enabled;
+        return this.enabled;
+    }
+
+    playClick() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(620, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(980, this.ctx.currentTime + 0.08);
+        gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.08);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.08);
+    }
+
+    playCollect(comboLevel = 1) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        const baseFreq = 440 + Math.min(comboLevel, 10) * 65;
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(baseFreq, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.45, this.ctx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.14);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.14);
+    }
+
+    playShield() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(320, this.ctx.currentTime);
+        osc.frequency.linearRampToValueAtTime(880, this.ctx.currentTime + 0.28);
+        gain.gain.setValueAtTime(0.22, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.3);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.3);
+    }
+
+    playSmash() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(240, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(55, this.ctx.currentTime + 0.25);
+        gain.gain.setValueAtTime(0.28, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.25);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.25);
+    }
+
+    playExplosion() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(140, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(28, this.ctx.currentTime + 0.55);
+        gain.gain.setValueAtTime(0.35, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.55);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.55);
+    }
+}
+
+const sound = new SoundEngine();
+
+// ----------------------------------------------------------------------------
+// 2. 遊戲紀錄與 Google 試算表雲端同步系統 (避開 CORS 錯誤設計)
+// ----------------------------------------------------------------------------
+// 已綁定您的 Google Apps Script 網頁應用程式網址
+const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxNOAmD5XHJOo40rolN6b0bZ0bT5rKcYy8wjaxnW7hbb9wND1tlvzjy2CmEh8VX5aIt/exec';
+
+const STORAGE_KEY = 'neon_dodge_records_v1';
+const NICKNAME_KEY = 'neon_dodge_nickname_v1';
+
+class CloudSheetService {
+    static isConfigured() {
+        return GAS_WEB_APP_URL && !GAS_WEB_APP_URL.includes('YOUR_DEPLOYED_SCRIPT_ID');
+    }
+
+    /**
+     * 將成績寫入 Google 試算表
+     * 關鍵：使用 Content-Type: text/plain;charset=utf-8 傳送 JSON 字串，
+     * 這樣瀏覽器會視為「簡單請求 (Simple Request)」，完全避開 CORS OPTIONS 預檢阻擋！
+     */
+    static async submitScore(recordData) {
+        if (!this.isConfigured()) {
+            return { status: 'unconfigured', message: '尚未設定 GAS 網址，僅儲存於本機' };
+        }
+
+        try {
+            const response = await fetch(GAS_WEB_APP_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'text/plain;charset=utf-8'
+                },
+                body: JSON.stringify(recordData)
+            });
+
+            const result = await response.json();
+            return result;
+        } catch (error) {
+            console.error('寫入 Google 試算表失敗:', error);
+            return { status: 'error', message: '雲端連線失敗，已保留本機紀錄' };
+        }
+    }
+
+    /**
+     * 從 Google 試算表讀取全球排行榜
+     */
+    static async fetchLeaderboard() {
+        if (!this.isConfigured()) {
+            return { status: 'unconfigured', data: [] };
+        }
+
+        try {
+            // 加上時間戳參數避免快取
+            const url = `${GAS_WEB_APP_URL}?t=${Date.now()}`;
+            const response = await fetch(url, {
+                method: 'GET'
+            });
+            const result = await response.json();
+            return result;
+        } catch (error) {
+            console.error('讀取 Google 試算表失敗:', error);
+            return { status: 'error', data: [] };
+        }
+    }
+}
+
+class RecordManager {
+    static getNickname() {
+        return localStorage.getItem(NICKNAME_KEY) || '';
+    }
+
+    static setNickname(name) {
+        localStorage.setItem(NICKNAME_KEY, name.trim());
+    }
+
+    static getRecords() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            return raw ? JSON.parse(raw) : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    static saveScore(score, maxCombo, survivalSec) {
+        const records = this.getRecords();
+        const prevHigh = records.length > 0 ? records[0].score : 0;
+        const isNewRecord = score > prevHigh && score > 0;
+
+        const now = new Date();
+        const dateStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+        records.push({
+            score,
+            maxCombo,
+            survivalSec,
+            date: dateStr
+        });
+
+        // 依分數由高到低排序並保留前 5 名
+        records.sort((a, b) => b.score - a.score);
+        const top5 = records.slice(0, 5);
+        
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(top5));
+        } catch (e) {
+            console.warn('無法儲存紀錄至 LocalStorage');
+        }
+
+        return { isNewRecord, rank: top5.findIndex(r => r.score === score) + 1 };
+    }
+
+    static clearRecords() {
+        localStorage.removeItem(STORAGE_KEY);
+    }
+
+    // 根據分數評定稱號與顏色
+    static getRankTitle(score) {
+        if (score >= 15000) return { title: '🌌 宇宙傳說領主', color: '#ffd700', tier: 'SSS' };
+        if (score >= 8000)  return { title: '⚡ 光速幻影大師', color: '#ff007f', tier: 'SS' };
+        if (score >= 4000)  return { title: '💠 霓虹星際王牌', color: '#00f3ff', tier: 'S' };
+        if (score >= 1500)  return { title: '🚀 銀河探險先鋒', color: '#b537f2', tier: 'A' };
+        return { title: '✨ 見習星光飛行員', color: '#94a3b8', tier: 'B' };
+    }
+}
+
+// ----------------------------------------------------------------------------
+// 3. 豪華視覺特效與主遊戲引擎 (Canvas Engine)
+// ----------------------------------------------------------------------------
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+let width = 0;
+let height = 0;
+
+function resizeCanvas() {
+    const wrapper = document.getElementById('game-wrapper');
+    width = canvas.width = wrapper.clientWidth;
+    height = canvas.height = wrapper.clientHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+// 遊戲狀態變數
+let gameState = 'MENU'; // MENU, PLAYING, PAUSED, GAMEOVER
+let score = 0;
+let combo = 1;
+let maxCombo = 1;
+let startTime = 0;
+let survivalTime = 0;
+let shakeIntensity = 0;
+let frameCount = 0;
+
+// 玩家物件
+const player = {
+    x: 0,
+    y: 0,
+    targetX: 0,
+    targetY: 0,
+    radius: 14,
+    hasShield: false,
+    trail: [] // 光軌殘影陣列
+};
+
+// 實體陣列
+let enemies = [];
+let stars = [];
+let shields = [];
+let particles = [];
+let floatingTexts = [];
+let bgStars = [];
+
+// 初始化背景星空視差粒子
+function initBgStars() {
+    bgStars = [];
+    for (let i = 0; i < 80; i++) {
+        bgStars.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            size: Math.random() * 2 + 0.5,
+            speed: Math.random() * 1.5 + 0.3,
+            alpha: Math.random() * 0.8 + 0.2
+        });
+    }
+}
+initBgStars();
+
+// 鍵盤狀態
+const keys = { ArrowUp: false, ArrowDown: false, ArrowLeft: false, ArrowRight: false, w: false, a: false, s: false, d: false };
+window.addEventListener('keydown', (e) => {
+    if (keys.hasOwnProperty(e.key)) keys[e.key] = true;
+});
+window.addEventListener('keyup', (e) => {
+    if (keys.hasOwnProperty(e.key)) keys[e.key] = false;
+});
+
+// 滑鼠與觸控追蹤
+function updateTargetPosition(clientX, clientY) {
+    if (gameState !== 'PLAYING') return;
+    const rect = canvas.getBoundingClientRect();
+    player.targetX = Math.max(player.radius, Math.min(width - player.radius, clientX - rect.left));
+    player.targetY = Math.max(player.radius, Math.min(height - player.radius, clientY - rect.top));
+}
+
+canvas.addEventListener('mousemove', (e) => updateTargetPosition(e.clientX, e.clientY));
+canvas.addEventListener('touchmove', (e) => {
+    e.preventDefault();
+    if (e.touches.length > 0) {
+        updateTargetPosition(e.touches[0].clientX, e.touches[0].clientY);
+    }
+}, { passive: false });
+canvas.addEventListener('touchstart', (e) => {
+    if (e.touches.length > 0) {
+        updateTargetPosition(e.touches[0].clientX, e.touches[0].clientY);
+    }
+}, { passive: true });
+
+// 產生爆炸粒子特效
+function createExplosion(x, y, color, count = 25) {
+    for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 6 + 2;
+        particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            radius: Math.random() * 3.5 + 1.5,
+            color,
+            alpha: 1,
+            decay: Math.random() * 0.025 + 0.015
+        });
+    }
+}
+
+// 產生浮動得分文字
+function createFloatingText(x, y, text, color) {
+    floatingTexts.push({
+        x,
+        y,
+        text,
+        color,
+        vy: -1.6,
+        alpha: 1
+    });
+}
+
+// 載入儲存的玩家暱稱
+const playerNameInput = document.getElementById('playerNameInput');
+playerNameInput.value = RecordManager.getNickname();
+playerNameInput.addEventListener('change', (e) => {
+    RecordManager.setNickname(e.target.value);
+});
+
+// 重置並開始新遊戲
+function startNewGame() {
+    sound.playClick();
+    // 儲存當前輸入的暱稱
+    const currentName = playerNameInput.value.trim() || '匿名飛行員';
+    RecordManager.setNickname(currentName);
+
+    resizeCanvas();
+    score = 0;
+    combo = 1;
+    maxCombo = 1;
+    startTime = Date.now();
+    shakeIntensity = 0;
+    frameCount = 0;
+
+    player.x = width / 2;
+    player.y = height * 0.75;
+    player.targetX = player.x;
+    player.targetY = player.y;
+    player.hasShield = false;
+    player.trail = [];
+
+    enemies = [];
+    stars = [];
+    shields = [];
+    particles = [];
+    floatingTexts = [];
+
+    updateHUD();
+    hideAllOverlays();
+    gameState = 'PLAYING';
+}
+
+function updateHUD() {
+    document.getElementById('hudScore').textContent = Math.floor(score).toLocaleString();
+    document.getElementById('hudCombo').textContent = `x${combo}`;
+    document.getElementById('shieldHud').style.display = player.hasShield ? 'block' : 'none';
+}
+
+// 生成敵人 (霓虹紅刃隕石)
+function spawnEnemy() {
+    const difficultyMultiplier = 1 + Math.min(score / 6000, 2.2);
+    const radius = Math.random() * 12 + 12;
+    const x = Math.random() * (width - radius * 2) + radius;
+    const speed = (Math.random() * 2.5 + 2.8) * difficultyMultiplier;
+    const vx = (Math.random() - 0.5) * 2.2;
+
+    enemies.push({
+        x,
+        y: -radius - 10,
+        vx,
+        vy: speed,
+        radius,
+        angle: 0,
+        spin: (Math.random() - 0.5) * 0.12
+    });
+}
+
+// 生成金色星塵
+function spawnStar() {
+    const radius = 12;
+    const x = Math.random() * (width - 60) + 30;
+    stars.push({
+        x,
+        y: -20,
+        vy: Math.random() * 1.5 + 2.2,
+        radius,
+        pulse: 0
+    });
+}
+
+// 生成綠色護盾晶體
+function spawnShield() {
+    const radius = 14;
+    const x = Math.random() * (width - 60) + 30;
+    shields.push({
+        x,
+        y: -20,
+        vy: 2.5,
+        radius,
+        angle: 0
+    });
+}
+
+// 主更新邏輯
+function update() {
+    // 背景星空永遠保持流動
+    bgStars.forEach(s => {
+        s.y += s.speed * (gameState === 'PLAYING' ? 1.8 : 0.6);
+        if (s.y > height) {
+            s.y = 0;
+            s.x = Math.random() * width;
+        }
+    });
+
+    if (gameState !== 'PLAYING') return;
+
+    frameCount++;
+    survivalTime = ((Date.now() - startTime) / 1000).toFixed(1);
+    score += 0.25 * combo; // 生存隨時間加分
+
+    // 鍵盤移動支援
+    const keySpeed = 9;
+    if (keys.ArrowLeft || keys.a) player.targetX -= keySpeed;
+    if (keys.ArrowRight || keys.d) player.targetX += keySpeed;
+    if (keys.ArrowUp || keys.w) player.targetY -= keySpeed;
+    if (keys.ArrowDown || keys.s) player.targetY += keySpeed;
+
+    player.targetX = Math.max(player.radius, Math.min(width - player.radius, player.targetX));
+    player.targetY = Math.max(player.radius, Math.min(height - player.radius, player.targetY));
+
+    // 平滑插值移動 (Lerp)
+    player.x += (player.targetX - player.x) * 0.22;
+    player.y += (player.targetY - player.y) * 0.22;
+
+    // 記錄玩家光軌殘影
+    player.trail.push({ x: player.x, y: player.y, alpha: 0.8 });
+    if (player.trail.length > 16) player.trail.shift();
+
+    // 動態生成敵人與道具
+    const spawnRate = Math.max(14, Math.floor(38 - score / 450));
+    if (frameCount % spawnRate === 0) spawnEnemy();
+    if (frameCount % 75 === 0) spawnStar();
+    if (frameCount % 480 === 0 && !player.hasShield) spawnShield();
+
+    // 更新敵人與碰撞檢測
+    for (let i = enemies.length - 1; i >= 0; i--) {
+        const e = enemies[i];
+        e.x += e.vx;
+        e.y += e.vy;
+        e.angle += e.spin;
+
+        // 邊界反彈
+        if (e.x < e.radius || e.x > width - e.radius) e.vx *= -1;
+
+        const dist = Math.hypot(player.x - e.x, player.y - e.y);
+
+        // 碰撞判定
+        if (dist < player.radius + e.radius - 3) {
+            if (player.hasShield) {
+                // 護盾抵擋並引發超新星爆炸！
+                player.hasShield = false;
+                sound.playSmash();
+                shakeIntensity = 15;
+                createExplosion(e.x, e.y, '#00ff88', 35);
+                score += 500;
+                createFloatingText(e.x, e.y, '+500 護盾粉碎!', '#00ff88');
+                enemies.splice(i, 1);
+                continue;
+            } else {
+                // 遊戲結束
+                triggerGameOver();
+                return;
+            }
+        }
+
+        // 移除超出畫面敵人
+        if (e.y > height + 50) {
+            enemies.splice(i, 1);
+        }
+    }
+
+    // 更新金色星塵
+    for (let i = stars.length - 1; i >= 0; i--) {
+        const st = stars[i];
+        st.y += st.vy;
+        st.pulse += 0.1;
+
+        const dist = Math.hypot(player.x - st.x, player.y - st.y);
+        if (dist < player.radius + st.radius + 6) {
+            sound.playCollect(combo);
+            const points = 150 * combo;
+            score += points;
+            combo = Math.min(10, combo + 1);
+            if (combo > maxCombo) maxCombo = combo;
+
+            createExplosion(st.x, st.y, '#ffd700', 18);
+            createFloatingText(st.x, st.y, `+${points}`, '#ffd700');
+            stars.splice(i, 1);
+            continue;
+        }
+
+        if (st.y > height + 30) {
+            // 漏接星塵重置連擊
+            if (combo > 1) {
+                combo = 1;
+                createFloatingText(st.x, height - 30, 'COMBO 中斷', '#94a3b8');
+            }
+            stars.splice(i, 1);
+        }
+    }
+
+    // 更新護盾道具
+    for (let i = shields.length - 1; i >= 0; i--) {
+        const sh = shields[i];
+        sh.y += sh.vy;
+        sh.angle += 0.05;
+
+        const dist = Math.hypot(player.x - sh.x, player.y - sh.y);
+        if (dist < player.radius + sh.radius + 6) {
+            sound.playShield();
+            player.hasShield = true;
+            createExplosion(sh.x, sh.y, '#00ff88', 22);
+            createFloatingText(sh.x, sh.y, '量子護盾啟動!', '#00ff88');
+            shields.splice(i, 1);
+            continue;
+        }
+
+        if (sh.y > height + 30) shields.splice(i, 1);
+    }
+
+    // 更新粒子與浮動文字
+    for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.alpha -= p.decay;
+        if (p.alpha <= 0) particles.splice(i, 1);
+    }
+
+    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y += ft.vy;
+        ft.alpha -= 0.022;
+        if (ft.alpha <= 0) floatingTexts.splice(i, 1);
+    }
+
+    if (shakeIntensity > 0) shakeIntensity *= 0.88;
+    if (shakeIntensity < 0.5) shakeIntensity = 0;
+
+    updateHUD();
+}
+
+// 主繪製邏輯
+function draw() {
+    ctx.save();
+
+    // 螢幕震動特效
+    if (shakeIntensity > 0) {
+        const dx = (Math.random() - 0.5) * shakeIntensity;
+        const dy = (Math.random() - 0.5) * shakeIntensity;
+        ctx.translate(dx, dy);
+    }
+
+    // 清除畫布並繪製深邃星空背景
+    ctx.fillStyle = '#070812';
+    ctx.fillRect(0, 0, width, height);
+
+    // 繪製賽博網格線條
+    ctx.strokeStyle = 'rgba(0, 243, 255, 0.04)';
+    ctx.lineWidth = 1;
+    const gridSize = 60;
+    const offsetY = (frameCount * 1.5) % gridSize;
+    for (let x = 0; x < width; x += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, height);
+        ctx.stroke();
+    }
+    for (let y = offsetY; y < height; y += gridSize) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+        ctx.stroke();
+    }
+
+    // 繪製背景星星
+    bgStars.forEach(s => {
+        ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        ctx.fill();
+    });
+
+    if (gameState === 'PLAYING' || gameState === 'GAMEOVER') {
+        // 繪製玩家光軌殘影
+        player.trail.forEach((t, index) => {
+            const ratio = index / player.trail.length;
+            ctx.fillStyle = `rgba(0, 243, 255, ${ratio * 0.45})`;
+            ctx.beginPath();
+            ctx.arc(t.x, t.y, player.radius * ratio * 0.9, 0, Math.PI * 2);
+            ctx.fill();
+        });
+
+        // 繪製玩家光核 (若未死亡)
+        if (gameState === 'PLAYING') {
+            ctx.save();
+            ctx.shadowBlur = 20;
+            ctx.shadowColor = '#00f3ff';
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(player.x, player.y, player.radius * 0.65, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#00f3ff';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // 若擁有護盾，繪製外層六角能量環
+            if (player.hasShield) {
+                ctx.shadowColor = '#00ff88';
+                ctx.strokeStyle = '#00ff88';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(player.x, player.y, player.radius + 9 + Math.sin(frameCount * 0.15) * 2, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        // 繪製金色星塵
+        stars.forEach(st => {
+            ctx.save();
+            ctx.translate(st.x, st.y);
+            ctx.shadowBlur = 18;
+            ctx.shadowColor = '#ffd700';
+            ctx.fillStyle = '#ffd700';
+            
+            const scale = 1 + Math.sin(st.pulse) * 0.15;
+            ctx.scale(scale, scale);
+
+            // 繪製四角星形
+            ctx.beginPath();
+            for (let i = 0; i < 4; i++) {
+                ctx.rotate(Math.PI / 2);
+                ctx.lineTo(0, -st.radius);
+                ctx.quadraticCurveTo(0, 0, st.radius, 0);
+            }
+            ctx.fill();
+            ctx.restore();
+        });
+
+        // 繪製綠色護盾晶體
+        shields.forEach(sh => {
+            ctx.save();
+            ctx.translate(sh.x, sh.y);
+            ctx.rotate(sh.angle);
+            ctx.shadowBlur = 18;
+            ctx.shadowColor = '#00ff88';
+            ctx.strokeStyle = '#00ff88';
+            ctx.fillStyle = 'rgba(0, 255, 136, 0.25)';
+            ctx.lineWidth = 2.5;
+
+            ctx.beginPath();
+            ctx.moveTo(0, -sh.radius);
+            ctx.lineTo(sh.radius, 0);
+            ctx.lineTo(0, sh.radius);
+            ctx.lineTo(-sh.radius, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+        });
+
+        // 繪製霓虹紅刃敵人
+        enemies.forEach(e => {
+            ctx.save();
+            ctx.translate(e.x, e.y);
+            ctx.rotate(e.angle);
+            ctx.shadowBlur = 16;
+            ctx.shadowColor = '#ff007f';
+            ctx.strokeStyle = '#ff007f';
+            ctx.fillStyle = 'rgba(255, 0, 127, 0.25)';
+            ctx.lineWidth = 2.5;
+
+            // 多邊形菱刃造型
+            const sides = 5;
+            ctx.beginPath();
+            for (let i = 0; i < sides; i++) {
+                const theta = (i / sides) * Math.PI * 2;
+                const rx = Math.cos(theta) * e.radius;
+                const ry = Math.sin(theta) * e.radius;
+                if (i === 0) ctx.moveTo(rx, ry);
+                else ctx.lineTo(rx, ry);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // 內部核心點
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.arc(0, 0, 3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        });
+
+        // 繪製粒子特效
+        particles.forEach(p => {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.fillStyle = p.color;
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        });
+
+        // 繪製浮動得分文字
+        floatingTexts.forEach(ft => {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, ft.alpha);
+            ctx.font = 'bold 16px "Orbitron", "Noto Sans TC", sans-serif';
+            ctx.fillStyle = ft.color;
+            ctx.textAlign = 'center';
+            ctx.shadowBlur = 8;
+            ctx.shadowColor = '#000';
+            ctx.fillText(ft.text, ft.x, ft.y);
+            ctx.restore();
+        });
+    }
+
+    ctx.restore();
+}
+
+// 主動畫迴圈
+function gameLoop() {
+    update();
+    draw();
+    requestAnimationFrame(gameLoop);
+}
+
+// ----------------------------------------------------------------------------
+// 4. 遊戲結束結算與「一鍵分享成就圖卡」繪製引擎
+// ----------------------------------------------------------------------------
+function triggerGameOver() {
+    gameState = 'GAMEOVER';
+    sound.playExplosion();
+    shakeIntensity = 25;
+    createExplosion(player.x, player.y, '#00f3ff', 40);
+    createExplosion(player.x, player.y, '#ff007f', 40);
+
+    const finalScore = Math.floor(score);
+    const { isNewRecord } = RecordManager.saveScore(finalScore, maxCombo, survivalTime);
+    const rankInfo = RecordManager.getRankTitle(finalScore);
+    const nickname = RecordManager.getNickname() || '匿名飛行員';
+
+    document.getElementById('newRecordBadge').style.display = isNewRecord ? 'block' : 'none';
+
+    // 非同步將成績寫入 Google 試算表
+    const syncEl = document.getElementById('cloudSyncStatus');
+    syncEl.style.color = 'var(--neon-cyan)';
+    syncEl.textContent = '⏳ 正在將戰績寫入 Google 試算表...';
+
+    CloudSheetService.submitScore({
+        nickname: nickname,
+        score: finalScore,
+        maxCombo: maxCombo,
+        survivalSec: Number(survivalTime),
+        tier: rankInfo.tier
+    }).then(res => {
+        if (res.status === 'success') {
+            syncEl.style.color = '#00ff88';
+            syncEl.textContent = `✅ 已成功登錄 Google 試算表全球榜單 (${nickname})`;
+        } else if (res.status === 'unconfigured') {
+            syncEl.style.color = 'var(--text-muted)';
+            syncEl.textContent = 'ℹ️ 尚未綁定 GAS 網址（目前僅儲存於本機）';
+        } else {
+            syncEl.style.color = '#ff007f';
+            syncEl.textContent = `⚠️ ${res.message}`;
+        }
+    });
+
+    // 繪製專屬高質感成就圖卡
+    generateAchievementCard(finalScore, maxCombo, survivalTime, isNewRecord, nickname);
+
+    setTimeout(() => {
+        document.getElementById('gameOverOverlay').classList.remove('hidden');
+    }, 650);
+}
+
+/**
+ * 使用離屏/預覽 Canvas 即時繪製豪華霓虹成就圖卡
+ */
+function generateAchievementCard(finalScore, bestCombo, timeSec, isNewRecord, nickname = '匿名飛行員') {
+    const cardCanvas = document.getElementById('achievementCanvas');
+    const c = cardCanvas.getContext('2d');
+    const w = cardCanvas.width;
+    const h = cardCanvas.height;
+
+    const rankInfo = RecordManager.getRankTitle(finalScore);
+
+    // 1. 背景漸層
+    const bgGrad = c.createLinearGradient(0, 0, w, h);
+    bgGrad.addColorStop(0, '#090c24');
+    bgGrad.addColorStop(0.5, '#131738');
+    bgGrad.addColorStop(1, '#08091a');
+    c.fillStyle = bgGrad;
+    c.fillRect(0, 0, w, h);
+
+    // 2. 裝飾性科技網格與光暈
+    c.strokeStyle = 'rgba(0, 243, 255, 0.08)';
+    c.lineWidth = 1;
+    for (let x = 0; x < w; x += 30) {
+        c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke();
+    }
+    for (let y = 0; y < h; y += 30) {
+        c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke();
+    }
+
+    // 右上角光暈
+    const glow = c.createRadialGradient(w - 80, 60, 10, w - 80, 60, 180);
+    glow.addColorStop(0, 'rgba(181, 55, 242, 0.35)');
+    glow.addColorStop(1, 'rgba(181, 55, 242, 0)');
+    c.fillStyle = glow;
+    c.fillRect(0, 0, w, h);
+
+    // 3. 外框霓虹邊線
+    c.strokeStyle = '#00f3ff';
+    c.lineWidth = 4;
+    c.strokeRect(10, 10, w - 20, h - 20);
+
+    // 4. 遊戲標題與認證標籤
+    c.fillStyle = '#00f3ff';
+    c.font = '900 22px "Orbitron", sans-serif';
+    c.textAlign = 'left';
+    c.fillText('NEON STARLIGHT DODGE', 32, 50);
+
+    c.fillStyle = '#94a3b8';
+    c.font = 'bold 13px "Noto Sans TC", sans-serif';
+    c.fillText(`飛行員：${nickname} • 官方榮耀戰績認證`, 32, 72);
+
+    // 5. 稱號徽章
+    c.fillStyle = rankInfo.color;
+    c.font = '900 26px "Noto Sans TC", sans-serif';
+    c.fillText(rankInfo.title, 32, 122);
+
+    if (isNewRecord) {
+        c.fillStyle = '#ffd700';
+        c.font = 'bold 14px "Noto Sans TC", sans-serif';
+        c.fillText('★ NEW PERSONAL BEST 歷史新高', 32, 146);
+    }
+
+    // 6. 核心分數大字
+    c.fillStyle = '#94a3b8';
+    c.font = 'bold 13px "Orbitron", sans-serif';
+    c.fillText('FINAL SCORE 總得分', 32, 190);
+
+    c.save();
+    c.shadowBlur = 15;
+    c.shadowColor = 'rgba(0, 243, 255, 0.7)';
+    c.fillStyle = '#ffffff';
+    c.font = '900 54px "Orbitron", sans-serif';
+    c.fillText(finalScore.toLocaleString(), 32, 245);
+    c.restore();
+
+    // 7. 底部數據欄 (連擊 & 存活時間)
+    c.fillStyle = 'rgba(255, 255, 255, 0.06)';
+    c.fillRect(32, 268, w - 64, 48);
+
+    c.fillStyle = '#ffd700';
+    c.font = 'bold 16px "Orbitron", "Noto Sans TC", sans-serif';
+    c.fillText(`MAX COMBO: x${bestCombo}`, 48, 298);
+
+    c.fillStyle = '#00ff88';
+    c.fillText(`SURVIVAL: ${timeSec}s`, 260, 298);
+
+    // 右側印章等級
+    c.save();
+    c.translate(w - 85, 135);
+    c.rotate(-0.15);
+    c.strokeStyle = rankInfo.color;
+    c.lineWidth = 4;
+    c.strokeRect(-42, -32, 84, 64);
+    c.fillStyle = rankInfo.color;
+    c.font = '900 34px "Orbitron", sans-serif';
+    c.textAlign = 'center';
+    c.fillText(rankInfo.tier, 0, 12);
+    c.restore();
+}
+
+// ----------------------------------------------------------------------------
+// 5. UI 互動事件綁定與分享功能
+// ----------------------------------------------------------------------------
+function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => {
+        toast.classList.remove('show');
+    }, 3000);
+}
+
+function hideAllOverlays() {
+    document.querySelectorAll('.overlay').forEach(el => el.classList.add('hidden'));
+}
+
+let currentLeaderboardTab = 'CLOUD'; // 'CLOUD' | 'LOCAL'
+
+function renderLocalRecordsList() {
+    const list = RecordManager.getRecords();
+    const container = document.getElementById('recordsListContainer');
+    container.innerHTML = '';
+
+    if (list.length === 0) {
+        container.innerHTML = '<p style="color: var(--text-muted); padding: 20px;">尚無任何本機飛行紀錄，快去挑戰吧！</p>';
+        return;
+    }
+
+    list.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'record-row';
+        row.innerHTML = `
+            <span class="record-rank">#${idx + 1}</span>
+            <span class="record-score">${item.score.toLocaleString()} pts</span>
+            <span style="color: #ffd700; font-size: 0.8rem;">x${item.maxCombo}</span>
+            <span class="record-date">${item.date}</span>
+        `;
+        container.appendChild(row);
+    });
+}
+
+async function renderCloudRecordsList() {
+    const container = document.getElementById('recordsListContainer');
+    container.innerHTML = '<p style="color: var(--neon-cyan); padding: 24px;">⏳ 正在從 Google 試算表載入全球排行榜...</p>';
+
+    const res = await CloudSheetService.fetchLeaderboard();
+    container.innerHTML = '';
+
+    if (res.status === 'unconfigured') {
+        container.innerHTML = '<p style="color: var(--text-muted); padding: 20px; line-height: 1.6;">尚未設定 Google Apps Script 網址。<br>請在程式碼中填入部署後的 <code>GAS_WEB_APP_URL</code> 即可啟用雲端榜單！</p>';
+        return;
+    }
+
+    if (res.status !== 'success' || !res.data || res.data.length === 0) {
+        container.innerHTML = '<p style="color: var(--text-muted); padding: 20px;">目前雲端試算表尚無紀錄，成為第一位登榜的飛行員吧！</p>';
+        return;
+    }
+
+    res.data.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'record-row';
+        const medal = idx === 0 ? '👑' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+        row.innerHTML = `
+            <span class="record-rank" style="width: 38px;">${medal}</span>
+            <span style="color: #fff; font-weight: 700; flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 8px;">${escapeHtml(item.nickname)}</span>
+            <span class="record-score">${Number(item.score).toLocaleString()}</span>
+            <span style="color: #ffd700; font-size: 0.8rem; margin-left: 10px;">[${escapeHtml(item.tier)}]</span>
+        `;
+        container.appendChild(row);
+    });
+}
+
+function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+
+function switchLeaderboardTab(tab) {
+    currentLeaderboardTab = tab;
+    const tabCloud = document.getElementById('tabCloudRecords');
+    const tabLocal = document.getElementById('tabLocalRecords');
+    const btnRefresh = document.getElementById('btnRefreshCloud');
+    const btnClear = document.getElementById('btnClearRecords');
+
+    if (tab === 'CLOUD') {
+        tabCloud.classList.add('active');
+        tabLocal.classList.remove('active');
+        btnRefresh.style.display = 'inline-flex';
+        btnClear.style.display = 'none';
+        renderCloudRecordsList();
+    } else {
+        tabLocal.classList.add('active');
+        tabCloud.classList.remove('active');
+        btnRefresh.style.display = 'none';
+        btnClear.style.display = 'inline-flex';
+        renderLocalRecordsList();
+    }
+}
+
+// 按鈕事件監聽
+document.getElementById('btnStartGame').addEventListener('click', startNewGame);
+document.getElementById('btnRestartGame').addEventListener('click', startNewGame);
+
+document.getElementById('btnSound').addEventListener('click', () => {
+    const isOn = sound.toggle();
+    document.getElementById('iconSoundOn').style.display = isOn ? 'block' : 'none';
+    document.getElementById('iconSoundOff').style.display = isOn ? 'none' : 'block';
+    if (isOn) sound.playClick();
+});
+
+// 遊戲說明視窗切換
+document.getElementById('btnShowHelp').addEventListener('click', () => {
+    sound.playClick();
+    if (gameState === 'PLAYING') gameState = 'PAUSED';
+    document.getElementById('helpOverlay').classList.remove('hidden');
+});
+
+document.getElementById('btnCloseHelp').addEventListener('click', () => {
+    sound.playClick();
+    document.getElementById('helpOverlay').classList.add('hidden');
+    if (gameState === 'PAUSED') gameState = 'PLAYING';
+});
+
+// 歷史紀錄視窗切換
+function openRecordsModal() {
+    sound.playClick();
+    if (gameState === 'PLAYING') gameState = 'PAUSED';
+    switchLeaderboardTab(currentLeaderboardTab);
+    document.getElementById('recordsOverlay').classList.remove('hidden');
+}
+
+document.getElementById('tabCloudRecords').addEventListener('click', () => {
+    sound.playClick();
+    switchLeaderboardTab('CLOUD');
+});
+
+document.getElementById('tabLocalRecords').addEventListener('click', () => {
+    sound.playClick();
+    switchLeaderboardTab('LOCAL');
+});
+
+document.getElementById('btnRefreshCloud').addEventListener('click', () => {
+    sound.playClick();
+    renderCloudRecordsList();
+});
+
+document.getElementById('btnShowRecords').addEventListener('click', openRecordsModal);
+document.getElementById('btnViewRecordsFromStart').addEventListener('click', openRecordsModal);
+
+document.getElementById('btnCloseRecords').addEventListener('click', () => {
+    sound.playClick();
+    document.getElementById('recordsOverlay').classList.add('hidden');
+    if (gameState === 'PAUSED') gameState = 'PLAYING';
+});
+
+document.getElementById('btnClearRecords').addEventListener('click', () => {
+    sound.playClick();
+    RecordManager.clearRecords();
+    renderLocalRecordsList();
+    showToast('已清除所有本機歷史紀錄');
+});
+
+// 下載成就圖卡
+document.getElementById('btnDownloadCard').addEventListener('click', () => {
+    sound.playClick();
+    const cardCanvas = document.getElementById('achievementCanvas');
+    const link = document.createElement('a');
+    link.download = `NeonDodge_Score_${Math.floor(score)}.png`;
+    link.href = cardCanvas.toDataURL('image/png');
+    link.click();
+    showToast('成就圖卡已成功儲存至裝置！');
+});
+
+// 一鍵分享成就圖卡 (優先支援系統原生 Web Share API 圖片分享，不支援則自動複製文字並下載圖卡)
+document.getElementById('btnShareCard').addEventListener('click', async () => {
+    sound.playClick();
+    const cardCanvas = document.getElementById('achievementCanvas');
+    const finalScore = Math.floor(score);
+    const rankInfo = RecordManager.getRankTitle(finalScore);
+    const shareText = `我在《霓虹星際閃避 NEON DODGE》獲得了 ${finalScore.toLocaleString()} 分（最高連擊 x${maxCombo}），榮獲「${rankInfo.title}」稱號！快來挑戰我的紀錄！`;
+
+    cardCanvas.toBlob(async (blob) => {
+        const file = new File([blob], 'neon_dodge_achievement.png', { type: 'image/png' });
+
+        // 檢查瀏覽器是否支援分享檔案
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+                await navigator.share({
+                    title: '霓虹星際閃避 - 成就戰績圖卡',
+                    text: shareText,
+                    files: [file]
+                });
+                showToast('成就圖卡分享成功！');
+                return;
+            } catch (err) {
+                if (err.name === 'AbortError') return; // 使用者取消分享
+            }
+        }
+
+        // 備援方案：複製戰績文字至剪貼簿 + 自動下載圖卡
+        const textArea = document.createElement('textarea');
+        textArea.value = shareText;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+
+        const link = document.createElement('a');
+        link.download = `NeonDodge_Score_${finalScore}.png`;
+        link.href = cardCanvas.toDataURL('image/png');
+        link.click();
+
+        showToast('已複製戰績文字並下載圖卡，可直接貼上分享！');
+    }, 'image/png');
+});
+
+// 啟動主迴圈
+window.onload = function () {
+    gameLoop();
+};
+</script>
+</body>
+</html>
